@@ -4,7 +4,7 @@ import { dynMat, U } from './world.js';
 import { person, box } from './person.js';
 
 // Zack's mother, as she was dressed that day (from Zack's own photo): a pale blue roll-neck, dark trousers, her hair in fine braids drawn back.
-const LOOK = { skin: 2, body: 'medium', height: 'mid', hair: 'rows', hairC: 0, head: 'none', headC: 1, face: 'none', glasses: 'none', top: 'roll', topC: 4, bottom: 'trousers', bottomC: 9, shoeC: 9, extra: 'none', extraC: 1, emblem: 'none', dye: '#a9cbe4' };
+const LOOK = { skin: 2, body: 'medium', height: 'mid', hair: 'rows', hairC: 0, head: 'none', headC: 1, face: 'none', glasses: 'none', top: 'roll', topC: 4, bottom: 'trousers', bottomC: 9, shoeC: 9, extra: 'none', extraC: 1, emblem: 'none', fall: true, dye: '#a9cbe4' };
 const PI = Math.PI, cl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), mix = (a, b, t) => a + (b - a) * t, ss = (a, b, x) => { const t = cl((x - a) / (b - a)); return t * t * (3 - 2 * t); }, ease = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt)), turnTo = (a, b, k, dt) => { let d = (b - a) % (2 * PI); if (d > PI) d -= 2 * PI; if (d < -PI) d += 2 * PI; return a + d * (1 - Math.exp(-k * dt)); };
 // the brief's coordinates (three.js: z = -y)
 const DOOR = [11, -12], BEHIND = [12.4, -12], SEAT = [4.2, -22.75], SEATH = 0, TABLE = [4.2, -22];

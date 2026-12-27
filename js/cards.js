@@ -1,6 +1,6 @@
 // A stand of postcards. There is one in every place, with a card from each of the others: pick one and you are there.
 import * as T from '../lib/three.module.min.js';
-import { dynMat, U } from './world.js';
+import { dynMat, U, fresh } from './world.js';
 import { Kit, box } from './person.js';
 const cl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), ss = (a, b, x) => { const t = cl((x - a) / (b - a)); return t * t * (3 - 2 * t); }, mix = (a, b, t) => a + (b - a) * t, turn = (u, v, k) => u + Math.atan2(Math.sin(v - u), Math.cos(v - u)) * k;
 const cyl = (a, b, h, n = 24) => new T.CylinderGeometry(a, b, h, n);
@@ -11,7 +11,7 @@ export const LAND = { joburg: [0, 6], mumbai: [1, -126], ny: [0, -3], dome: [0, 
 // each stand belongs to its place: the colour of its iron, and its awning if it stands in the open
 const DRESS = { joburg: ['#2f5d50', '#c8402f', '#f6ead0'], mumbai: ['#3b3a4a', '#d98a2b', '#e9c98a'], guna: ['#8a6b48', null], panama: ['#2f4f6b', '#2f6f86', '#f4ead6'], cape: ['#39424d', '#e0b23c', '#f7f1e2'], ny: ['#2b2f36', null], sf: ['#6b2f2a', '#8fb7a6', '#f5eede'], dc: ['#3c4640', null], dome: ['#40352a', '#27405f', '#d9b45a'], munich: ['#9aa3aa', null], central: ['#1f3a2c', '#2f5a41', '#e8e2cf'], palace: ['#5a4636', '#e6c9a4', '#c77a55'] };
 const W = .335, H = .235, GX = .365, GY = .275; let sheet = null;
-const front = () => { if (!sheet) { sheet = new T.TextureLoader().load('img/w/cards.webp'); sheet.colorSpace = T.SRGBColorSpace; sheet.anisotropy = 8; } return sheet; };
+const front = () => { if (!sheet) { sheet = new T.TextureLoader().load(fresh('img/w/cards.webp')); sheet.colorSpace = T.SRGBColorSpace; sheet.anisotropy = 8; } return sheet; };
 function card(i, light) { const g = new T.PlaneGeometry(W, H, 6, 5), m = new T.Mesh(g, new T.ShaderMaterial({ side: T.DoubleSide, uniforms: { t: { value: front() }, i: { value: i }, hot: { value: 0 }, dl: light, time: U.time, mist: U.mist, sun: { value: 1 } }, vertexShader: 'varying vec2 u; varying vec3 w; uniform float time, i, hot; void main(){ u = uv; vec3 p = position; float k = (.5 - uv.y); p.z += k * k * .012 + k * (.010 * sin(time * 1.7 + i * 2.1) + .006 * sin(time * 3.3 + i)) * (1. - hot) + hot * .035; vec4 q = modelMatrix * vec4(p, 1.); w = q.xyz; gl_Position = projectionMatrix * viewMatrix * q; }',
   fragmentShader: `varying vec2 u; varying vec3 w; uniform sampler2D t; uniform float i, hot, sun; uniform vec4 dl, mist; void main(){ vec3 c; vec3 L = clamp(dl.rgb * .75 + sun, .62, 1.12); if (gl_FrontFacing) { vec2 q = vec2((mod(i, 3.) + u.x) / 3., 1. - (floor(i / 3.) + 1. - u.y) / 4.); c = texture2D(t, q).rgb * mix(1., 1.10, hot); } else { c = vec3(.86, .80, .68); float x = 1. - u.x; c = mix(c, vec3(.45, .42, .42), step(abs(x - .52), .004) * step(abs(u.y - .5), .36)); for (int k = 0; k < 4; k++) c = mix(c, vec3(.45, .42, .42), step(abs(u.y - .22 - float(k) * .11), .005) * step(.58, x) * step(x, .93)); }
     c *= L * vec3(1.05, 1., .92); c = mix(c, mist.rgb, 1. - exp(-max(length(w - cameraPosition) - 3., 0.) * mist.a)); gl_FragColor = vec4(c, .5); }` })); m.name = 'card'; return m; }

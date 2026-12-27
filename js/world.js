@@ -2,7 +2,8 @@
 import * as T from '../lib/three.module.min.js';
 const load = new T.ImageLoader(), texs = {}, V3 = a => new T.Vector3(...a), col = (...a) => new T.Color(...a);
 // decoded away from the drawing, so a big picture never holds up a step
-const picture = async n => { if (window.createImageBitmap) try { const r = await fetch(n); return await createImageBitmap(await r.blob(), { imageOrientation: 'flipY', premultiplyAlpha: 'none', colorSpaceConversion: 'none' }); } catch { } return load.loadAsync(n); };
+export const fresh = u => window.RELEASE ? `${u}?v=${RELEASE}` : u; // this release's copy, not an older one the browser kept
+const picture = async n => { if (window.createImageBitmap) try { const r = await fetch(fresh(n)); return await createImageBitmap(await r.blob(), { imageOrientation: 'flipY', premultiplyAlpha: 'none', colorSpaceConversion: 'none' }); } catch { } return load.loadAsync(n); };
 const tex = (n, srgb) => { if (texs[n]) return texs[n]; const t = texs[n] = new T.Texture(); t.ready = picture(n).then(i => { t.image = i; t.flipY = !(i instanceof HTMLImageElement) ? false : true; t.needsUpdate = true; }); t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = 8; if (srgb) t.colorSpace = T.SRGBColorSpace; return t; };
 // shared by everything, everywhere
 export const U = { time: { value: 0 }, mist: { value: new T.Vector4(1, 1, 1, 0) }, hot: { value: new T.Vector4() }, me: { value: new T.Vector4(0, -99, 0, 0) }, icam: { value: new T.Vector3() }, rs: { value: null }, rv: { value: new T.Matrix4() }, gloom: { value: 0 }, flash: { value: 0 }, wet: { value: 0 }, h: { value: 700 } };
@@ -141,7 +142,7 @@ const A_ = { Uint8: Uint8Array, Int8: Int8Array, Uint16: Uint16Array, Uint32: Ui
 const port = new MessageChannel(), waiting = []; port.port1.onmessage = () => waiting.shift()?.(); const yieldNow = () => new Promise(r => { waiting.push(r); port.port2.postMessage(0); });
 const rests = ms => { let t = performance.now(); return () => performance.now() - t < ms ? null : yieldNow().then(() => { t = performance.now(); }); }; // work in short turns, so that running never stops for it
 export async function unbox(url) { // numbers kept in a PNG: join its data chunks, inflate them, drop the byte that starts each row
-  const r = await fetch(url); if (!r.ok) throw new Error(url + ' ' + r.status); const f = await r.arrayBuffer(), v = new DataView(f), W = v.getUint32(16), H = v.getUint32(20), parts = []; for (let i = 8; i < f.byteLength;) { const n = v.getUint32(i); if (v.getUint32(i + 4) === 0x49444154) parts.push(new Uint8Array(f, i + 8, n)); i += n + 12; }
+  const r = await fetch(fresh(url)); if (!r.ok) throw new Error(url + ' ' + r.status); const f = await r.arrayBuffer(), v = new DataView(f), W = v.getUint32(16), H = v.getUint32(20), parts = []; for (let i = 8; i < f.byteLength;) { const n = v.getUint32(i); if (v.getUint32(i + 4) === 0x49444154) parts.push(new Uint8Array(f, i + 8, n)); i += n + 12; }
   const a = new Uint8Array(await new Response(new Blob(parts).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer()); for (let y = 0; y < H; y++) a.copyWithin(y * W, y * (W + 1) + 1, (y + 1) * (W + 1)); return a; }
 async function unpack(url, info, tick, rest = rests(30)) { // undo the byte planes and the differences
   const b = await unbox(url), out = {}, Q = 50000; let o = 0, w8;
@@ -151,7 +152,7 @@ const at = (g, n, a, s, norm, inst) => g.setAttribute(n, new (inst ? T.Instanced
 const geo = (p, i, n, c, u) => { const g = new T.BufferGeometry(); at(g, 'gp', new Float32Array(p), 3); at(g, 'gn', new Float32Array(n), 3); at(g, 'gc', new Float32Array(c), 3); at(g, 'gu', new Float32Array(u), 2); g.setIndex(i); return g; };
 let shared;
 async function common() { // the flower and the four painted tree crowns, used in more than one place
-  const m = await (await fetch('world/shared/shared.json')).json(), B = await unpack('world/shared/puffs.png', m.puffs), F = m.flower, bases = [], thinner = [], sparse = [], n = B.k.length;
+  const m = await (await fetch(fresh('world/shared/shared.json'))).json(), B = await unpack('world/shared/puffs.png', m.puffs), F = m.flower, bases = [], thinner = [], sparse = [], n = B.k.length;
   for (let v = 0; v < 4; v++) { const L = []; for (let i = 0; i < B.f.length; i += 3) if (B.k[B.f[i]] === v) L.push(B.f[i], B.f[i + 1], B.f[i + 2]); const p = Float32Array.from(B.p, x => x / 65535 * 5 - 2.5), g = geo(p, L, Float32Array.from(B.n, x => x / 127), Float32Array.from({ length: n * 3 }, (_, i) => B.c[i / 3 | 0] / 255), Float32Array.from(B.u, (x, i) => i % 2 ? x / 100 - 1 : x / 100)); bases.push(g); const c = g.clone(), H = []; for (let i = 0; i < L.length; i += 6) if (i / 6 % 2 || (B.u[L[i] * 2] < 1500)) H.push(...L.slice(i, i + 6)); c.setIndex(H); thinner.push(c); const d = g.clone(), Q = []; for (let i = 0; i < L.length; i += 6) if (B.u[L[i] * 2] >= 1500 && i / 6 % 5 < 2) Q.push(...L.slice(i, i + 6)); d.setIndex(Q); sparse.push(d); }
   const h = .052, C = k => geo([-.058, h, -.058, .058, h, -.058, .058, h, .058, -.058, h, .058].flatMap((v, i, a) => i % 3 ? [] : [a[i] * k, -a[i + 2] * k, a[i + 1] * k]), [0, 1, 2, 0, 2, 3], [0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1], Array(12).fill(.95), [11, 3, 13, 3, 13, 1, 11, 1]);
   return { flower: geo(F.p, F.f, F.n, F.c, F.u), card: C(1), card2: C(1.55), bases, thinner, sparse }; }
@@ -163,7 +164,7 @@ const BL = {}, blades = N => { if (BL[N]) return BL[N]; const a = BL[N] = new Fl
 export class Zone { // one part of the walk
   constructor(S, name, o = {}) { this.name = name; this.S = S; this.o = o; this.g = new T.Group(); this.g.visible = false; S.add(this.g); this.cast = new T.Scene(); this.lods = []; this.E = env(name); this.L = LIGHT[name]; this.c = new T.Vector3(1e9, 0, 0); }
   async load(tick) {
-    const base = `world/${this.name}/`, m = this.meta = await (await fetch(base + 'zone.json')).json().then(j => { if ((this.name === 'munich' || this.name === 'central') && j.mesh.trim) j.mesh.trim.tex = null; return j; }), D = {}, J = [['ground', m.ground], ['place', m.place], ['flowers', m.flowers], ['blossom', m.blossom], ['trees', m.trees], ...Object.entries(m.mesh), ...Object.entries(m.shared ?? {}).map(([k, v]) => ['_' + k, v])].filter(q => q[1]); shared ??= common(); const sh = sharedNow = await shared, rest = this.rest = rests(this.o.gentle ? 4 : 30);
+    const base = `world/${this.name}/`, m = this.meta = await (await fetch(fresh(base + 'zone.json'))).json().then(j => { if ((this.name === 'munich' || this.name === 'central') && j.mesh.trim) j.mesh.trim.tex = null; return j; }), D = {}, J = [['ground', m.ground], ['place', m.place], ['flowers', m.flowers], ['blossom', m.blossom], ['trees', m.trees], ...Object.entries(m.mesh), ...Object.entries(m.shared ?? {}).map(([k, v]) => ['_' + k, v])].filter(q => q[1]); shared ??= common(); const sh = sharedNow = await shared, rest = this.rest = rests(this.o.gentle ? 4 : 30);
     await Promise.all(J.map(async ([k, v]) => { D[k] = await unpack(`${base}${k}.png`, v, () => tick?.(1 / J.length), rest); }));
     const breathe = this.o.gentle ? () => new Promise(r => setTimeout(r, 12)) : () => 0;
     await breathe(); await this.ground(m.ground, D.ground); await breathe(); this.sky(); for (const k in m.mesh) { await this.single(k, m.mesh[k], D[k]); await breathe(); }
