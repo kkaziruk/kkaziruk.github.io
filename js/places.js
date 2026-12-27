@@ -1,4 +1,5 @@
 // One thing to find in each spot. Each place opens the project itself first, its code second. The same list feeds the plain page.
+import { STANDS } from './cards.js';
 const G = 'https://github.com/kkaziruk/', P = 'https://kkaziruk.github.io/';
 // c: what you look at (or `spot`, a named point in the place), from: where the view stands (or `off`, measured from the spot)
 // Where every door to the chess site leads.
@@ -16,11 +17,11 @@ export const PLACES = [
   { id: 'braai', zone: 'joburg', at: 'The fire', act: 'Sit down for lunch', name: 'Lunch is nearly ready', spot: 'pot', r: 2.2, off: [-5.4, 1.7, 5.4], reach: 9.5,
     p: ['Boerewors on the coals, a potjie that has been going since the morning, and a radio that has been on amapiano since breakfast.', 'No project here. Have a seat.'], l: [] },
   { id: 'chip', sub: 'a network chip, and a chess puzzle', zone: 'joburg', at: 'The chess court', act: 'White to move', name: 'Packet processor chip', spot: 'court', r: 3.9, off: [-2.4, 4.7, 9.6], reach: 18, court: true, stand: [-7.1, -49.4],
-    p: ['It checks a network packet, then forwards, rewrites or drops it. We took it from logic to layout in 180 nm.', 'A team of three. It hasn’t been manufactured yet. That is planned for January 2027.'], l: [['Open the site', P + 'packet-processor-chip/'], ['Code', G + 'packet-processor-chip']] },
+    p: ['It checks a network packet, then forwards, rewrites or drops it. We took it from logic to layout in 180 nm.', 'A team of three: Kevin Vuong, Solbee Kang and me. It hasn’t been manufactured yet. That is planned for January 2027.'], l: [['Open the site', P + 'packet-processor-chip/'], ['Code', G + 'packet-processor-chip']] },
   { id: 'stones', sub: 'for Mandela', zone: 'joburg', at: 'The ridge', act: 'Walk into the ring', name: 'Twenty-seven stones', spot: 'stones', r: 3., off: [-7.2, 2.7, 6.4],
     p: ['For Nelson Mandela. One stone for each of the 27 years he spent in prison, each a little taller than the last. The ring is left open where he walked out.'], l: [] },
   { id: 'phone', sub: 'a tutor you ring up', zone: 'joburg', at: 'The telephone box', act: 'Answer the telephone', name: 'Voxa', spot: 'phone', r: 1.3, off: [-1.9, .35, 4.4], reach: 7.5, call: true,
-    p: ['A tutor you reach by calling a phone number, in the language you speak. I started it with a teammate at the 2026 Hesburgh Libraries Hackathon.'], l: [['Code', G + 'voxa']] },
+    p: ['A tutor you reach by calling a phone number, in the language you speak. Mahmoud “Mansy” Hafez and I started it at the 2026 Hesburgh Libraries Hackathon.'], l: [['Code', G + 'voxa']] },
   { id: 'ride', sub: 'round the bay to the Gateway', zone: 'mumbai', at: 'The kerb', act: 'Hop in', name: 'Tuk-tuk ride', spot: 'ride', r: 1.6, off: [-3.6, 1.2, -4.6], reach: 8, ride: true,
     p: ['It knows the way.'], l: [] },
   { id: 'asteroids', sub: 'the arcade game, in Python', zone: 'mumbai', at: 'The arcade machine', act: 'Put in a coin', snd: 'coin', name: 'Asteroids', spot: 'arcade', r: 1.05, off: [-2.0, .3, 2.9], reach: 7,
@@ -64,13 +65,13 @@ p: ['A Chrome extension that shows how much of the thinking a prompt hands over,
     p: ['The chief engineer fell ill early on and could not come to the site. For about ten years Emily Warren Roebling carried the work between him and the builders.', 'When it opened in 1883 she was the first to ride across, with a rooster on her lap.'], l: [] },
   { id: 'viewer', zone: 'ny', at: 'The coin viewer', act: 'Look through it', name: 'The view down the harbour', title: 'Somebody left it pointing at her', c: [-196, 24, -268], r: 17, off: [31, 1, 31], reach: 3.6, stand: [1.1, -150.4], by: true, eyes: true,
     p: ['Past here the snow gives out and the fog comes in. Keep to the boards.'], l: [] },
-  { id: 'gate', zone: 'sf', at: 'The Golden Gate Bridge', act: 'Look up', name: 'The Golden Gate Bridge', title: 'It was only meant to be primer', c: [-10, 48, -240], r: 30, from: [-1, 10, -190], reach: 13, stand: [0, -226], seen: true,
+  { id: 'gate', zone: 'sf', at: 'The Golden Gate Bridge', act: 'Look up', name: 'The Golden Gate Bridge', title: 'It was only meant to be primer', c: [10, 48, -240], r: 30, from: [1, 10, -190], reach: 13, stand: [0, -226], seen: true,
     p: ['The steel arrived in a reddish coat to keep the rust off. Irving Morrow, the architect, liked how it looked against the fog and asked to keep it.', 'The navy had wanted black and yellow stripes.'], l: [] },
-  { id: 'lookback', zone: 'sf', at: 'The bench in the park', act: 'Sit and look back', name: 'The way you came', title: 'The way you came', c: [-12, 22, -120], r: 60, from: [96, 30, -262], reach: 3.4, stand: [19.2, -302], by: true, p: ['Fog sits on the water most summer mornings and goes by lunch.'], l: [] },
-  { id: 'row', zone: 'sf', at: 'The painted houses', act: 'Look at the houses', name: 'The painted houses', title: 'The neighbours joined in', c: [16, 9.5, -340], r: 10, off: [-7, 3.2, 24], reach: 6, stand: [16, -318], seen: true,
+  { id: 'lookback', zone: 'sf', at: 'The bench in the park', act: 'Sit and look back', name: 'The way you came', title: 'The way you came', c: [12, 22, -120], r: 60, from: [-96, 30, -262], reach: 3.4, stand: [-19.2, -302], by: true, p: ['Fog sits on the water most summer mornings and goes by lunch.'], l: [] },
+  { id: 'row', zone: 'sf', at: 'The painted houses', act: 'Look at the houses', name: 'The painted houses', title: 'The neighbours joined in', c: [-16, 9.5, -340], r: 10, off: [7, 3.2, 24], reach: 6, stand: [-16, -318], seen: true,
     p: ['In 1963 an artist called Butch Kardum painted his house in bright blues and greens. People complained, then started copying him.'], l: [] },
-  { id: 'garage', zone: 'sf', at: 'The garage', act: 'Look in the garage', name: 'The garage', title: 'Somebody left the light on', spot: 'garage', r: 1.7, off: [-1.6, .5, 5.2], reach: 5.2, stand: [18.2, -332.9],
-    p: ['This one is being kept for a story.', 'The street carries on to the right, and there’s something pink in the air.'], l: [] },
+  { id: 'garage', zone: 'sf', at: 'The garage', act: 'Look in the garage', name: 'The garage', title: 'Somebody left the light on', spot: 'garage', r: 1.7, off: [1.6, .5, 5.2], reach: 5.2, stand: [-18.2, -332.9],
+    p: ['This one is being kept for a story.', 'The street carries on to the left, and there’s something pink in the air.'], l: [] },
   { id: 'blossom', zone: 'dc', at: 'The cherry trees', act: 'Look up', name: 'The cherry trees', title: 'The second lot', c: [-56, 5.2, -4], r: 5, from: [-73, 2.2, 1.6], reach: 7, stand: [-64, .4], seen: true,
     p: ['Tokyo sent the first trees in 1910. They had insects in them and had to be burnt.', 'Two years later it sent 3,020 more.'], l: [] },
   { id: 'monument', zone: 'dc', at: 'The Washington Monument', act: 'Look across the water', name: 'The Washington Monument', title: 'You can see where the money ran out', c: [420, 52, -110], r: 92, from: [-25, 2.8, -4.2], reach: 5.5, stand: [-20.5, -6.4], by: true, seen: true,
@@ -80,6 +81,7 @@ p: ['A Chrome extension that shows how much of the thinking a prompt hands over,
     p: ['Martin Luther King Jr. stood on this landing on 28 August 1963, with about 250,000 people in front of him.', 'The words under your feet were cut forty years later.'], l: [] },
   { id: 'lincoln', zone: 'dc', at: 'The Lincoln Memorial', act: 'Look up at him', name: 'The Lincoln Memorial', title: 'They had to make him bigger', c: [-62.6, 12.7, -110], r: 3.5, from: [-52.6, 9.2, -107.6], reach: 6, stand: [-54.4, -112.4], more: true,
     p: ['He was going to be about ten feet tall. Then they saw how big the room was, and made him nineteen.', 'The walk stops here for now.'], l: [['GitHub', G.slice(0, -1)]] },
+  ...Object.keys(STANDS).map(zone => ({ id: 'cards-' + zone, zone, at: 'The postcard stand', act: 'Look through the postcards', name: 'Postcards', title: 'Postcards', rack: true, quiet: true, r: .56, reach: 4.6, p: ['Pick one and go.'], l: [] })),
 ];
 // what the still of each project shows, for the page without the world
 export const ALT = { chip: 'A giant chessboard seen from above, its squares and pieces falling away into a shaft of glowing circuit lines with a chip at the bottom', lectures: 'A study window full of books behind a small chess table on a stone veranda', phone: 'A red telephone box under jacaranda trees, beside a railway arch', trainer: 'A teaching chessboard standing in the bay window of a white gabled house', tuktuk: 'A small marigold and blue tuk-tuk robot on a round stone plinth, with the Gateway of India lit up behind it', foundfolio: 'A satchel, a striped scarf, a book and a yellow umbrella left on a campus bench, with a yellow-brick hall behind', guardian: 'A letter-writer’s table with a typewriter and an umbrella on a seaside promenade', asteroids: 'An Asteroids arcade machine on a pavement in front of Art Deco buildings', shirt: 'A blue shirt with a grid of sensors hanging on a washing line between thatched houses', scoreboard: 'A basketball hoop and a chalk scoreboard on a white beach' };
