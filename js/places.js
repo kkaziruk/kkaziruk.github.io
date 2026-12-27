@@ -69,7 +69,7 @@ p: ['A Chrome extension that shows how much of the thinking a prompt hands over,
   { id: 'lookback', zone: 'sf', at: 'The bench in the park', act: 'Sit and look back', name: 'The way you came', title: 'The way you came', c: [-12, 22, -120], r: 60, from: [96, 30, -262], reach: 3.4, stand: [19.2, -302], by: true, p: ['Fog sits on the water most summer mornings and goes by lunch.'], l: [] },
   { id: 'row', zone: 'sf', at: 'The painted houses', act: 'Look at the houses', name: 'The painted houses', title: 'The neighbours joined in', c: [16, 9.5, -340], r: 10, off: [-7, 3.2, 24], reach: 6, stand: [16, -318], seen: true,
     p: ['In 1963 an artist called Butch Kardum painted his house in bright blues and greens. People complained, then started copying him.'], l: [] },
-  { id: 'garage', zone: 'sf', at: 'The garage', act: 'Look in the garage', name: 'The garage', title: 'Somebody left the light on', spot: 'garage', r: 1.7, off: [-1.6, .5, 5.2], reach: 5.2, more: true,
+  { id: 'garage', zone: 'sf', at: 'The garage', act: 'Look in the garage', name: 'The garage', title: 'Somebody left the light on', spot: 'garage', r: 1.7, off: [-1.6, .5, 5.2], reach: 5.2, stand: [18.2, -332.9], more: true,
     p: ['This one is being kept for a story.', 'The walk stops here for now. Washington is next.'], l: [['GitHub', G.slice(0, -1)]] },
 ];
 // what the still of each project shows, for the page without the world
