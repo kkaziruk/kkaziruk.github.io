@@ -30,7 +30,7 @@ const FS = `varying vec3 vW, vP; varying vec2 vU; varying vec4 vI, vQ; uniform s
       col += al * vec3(2.3, 1.36, .46) * mix(1., .4, dark) * g * exp(-up * 3.1) * mix(.55, 1.05, thin); vec3 L2 = normalize(vec3(ember.x - vW.x, -.55, ember.z - vW.z)); vec2 q = ember.xz - vW.xz; col += al * vec3(2.4, 1.36, .44) * ember.w * max(dot(N, L2) * .7 + .3, 0.) * exp(-dot(q, q) / 4.5) * exp(-up * 1.5) * .30 * ao;
     #endif
     col += al * hot.w * .35 * vec3(1., .86, .6) * smoothstep(1.5, .3, distance(vW, hot.xyz));
-    gl_FragColor = vec4(max(haze(col, cameraPosition, vW), 0.), 0.); }`.replace('uniform float top;', 'uniform float top; uniform vec4 hot;');
+    gl_FragColor = vec4(max(haze(col, cameraPosition, vW), 0.), .015); }`.replace('uniform float top;', 'uniform float top; uniform vec4 hot;');
 // a chip as it is built: wires in layers, each running across the one below
 const BED = `varying vec3 vW, vP; uniform float time, open; uniform vec4 ember; uniform vec3 sunC; ${HAZE} ${SHADE} float h(vec2 q){ return fract(sin(dot(q, vec2(41.3, 289.1))) * 43758.5); }
   void main(){ vec3 d = normalize(vW - cameraPosition); float c = cos(${A}), s = sin(${A}); d = vec3(c * d.x - s * d.z, d.y, s * d.x + c * d.z); vec3 col = vec3(0.); float seen = 1.; vec2 ed = vW.xz - ember.xz; float r2 = dot(ed, ed), glow = open * exp(-r2 / 9.);
@@ -53,7 +53,7 @@ export async function makeStone(zone, { men, tiles, top, x, z, lite }) {
   const bed = new T.Mesh(new T.PlaneGeometry(7.98, 7.98).rotateX(-Math.PI / 2), new T.ShaderMaterial({ uniforms: { ...zone.E, open }, vertexShader: 'varying vec3 vW, vP; void main(){ vP = position; vec4 w = modelMatrix * vec4(position, 1.); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }', fragmentShader: BED })); bed.position.set(x, top - .115, z); bed.rotation.y = A; bed.renderOrder = -1; zone.g.add(bed);
   const old = new Set([...men, ...tiles].map(m => m.arr)); for (const s of [zone.g, zone.cast]) s.traverse(o => { if (old.has(o.geometry?.attributes?.ip?.array)) o.layers.disableAll(); }); // the plain ones step aside
   const ax = new T.Vector3(), q0 = new T.Quaternion(); let amt = 0, cx = x, cz = z, was = -1, wx = 0, wz = 0;
-  const lift = (px, pz) => { const d = (px - cx) ** 2 + (pz - cz) ** 2; return amt * .62 * Math.exp(-d / 3.4) * (.62 + .38 * Math.sin(px * 5.1 + pz * 3.7)); };
+  const lift = (px, pz) => { const d = (px - cx) ** 2 + (pz - cz) ** 2; return amt * .74 * Math.exp(-d / 4.2) * (.62 + .38 * Math.sin(px * 5.1 + pz * 3.7)); };
   const S = { bed, get amt() { return amt; },
     // where the squares are lifting, and how far. Says whether anything moved.
     toward(want, tx, tz, dt) { const k = 1 - Math.exp(-dt * (want < amt ? 7 : 2.6)), g = 1 - Math.exp(-dt * 3.2); amt += (want - amt) * k; if (Math.abs(want - amt) < .004) amt = want; if (amt < .02) { cx = tx; cz = tz; } else { cx += (tx - cx) * g; cz += (tz - cz) * g; } const go = Math.abs(amt - was) > .001 || amt > 0 && Math.hypot(cx - wx, cz - wz) > .004; if (go) { was = amt; wx = cx; wz = cz; } U.ember.value.set(cx, top, cz, amt); open.value = amt; return go; },
