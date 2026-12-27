@@ -9,7 +9,7 @@ function tube(id, { start, end, volume = 100, title, on, at, mute }) { // YouTub
 
 // While Zack sings in the speech, the same lines of Kuyenzeka play underneath. Both run at the same pace, 59.84 s apart. It rolls silently first, in plain sight beside
 // the film because YouTube allows no hidden players, is nudged until the two agree, and only then fades in; if they never agree, or the volume can't be turned down (iPhones), it stays silent.
-const VERSE = { id: 'XhLeOrGJTWM', shift: 59.84, roll: 112, from: 121.9, to: 145.2, loud: 34 };
+const VERSE = { id: 'XhLeOrGJTWM', shift: 59.84, roll: 112, from: 121.9, to: 145.2, loud: 65 };
 function under(v, box) {
   const n = v.volume; v.volume = .5; const able = Math.abs(v.volume - .5) < .01; v.volume = n; if (!able) return { end() { } };
   let y = null, vol = 0, sent = -1, E = [], wait = 0, nudge = 0, live = false, dead = false, last = performance.now(), got = null; const U = { err: null, get vol() { return vol; }, end() { clearInterval(id); drop(); } };
