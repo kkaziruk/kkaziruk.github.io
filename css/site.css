@@ -110,3 +110,11 @@ body.eyes::before { opacity: 1; }
 /* two of the memories are looked at first, and read after */
 #card.late{animation:late 4.6s both}
 @keyframes late{0%,78%{opacity:0}100%{opacity:1}}
+
+/* a speech, watched whole; and the song at Notre Dame */
+#film{position:fixed;z-index:9;inset:0;display:grid;place-items:center;background:#0b1116e6;padding:calc(16px + var(--t)) 16px calc(16px + var(--b));box-sizing:border-box}#film[hidden]{display:none}
+#film .in{width:min(100%,1080px,calc((100dvh - 150px)*16/9))}#film .top{display:flex;justify-content:space-between;align-items:baseline;gap:24px;margin:0 0 12px}#film h2{font:400 clamp(22px,2.6vw,34px)/1.1 "Goudy 1911",serif;margin:0}
+#film button,#film a{line-height:44px;font-size:19px;text-decoration:underline;text-underline-offset:.22em;text-decoration-thickness:1px;white-space:nowrap}#film .screen{aspect-ratio:16/9;background:#000;border-radius:6px;overflow:hidden}#film .screen>*{display:block;width:100%;height:100%;border:0}#film p{margin:4px 0 0;min-height:44px}
+#song{position:fixed;z-index:3;left:calc(24px + var(--s));bottom:calc(14px + var(--b))}#song[hidden]{display:none}#song .screen{display:none;width:200px;height:200px;border-radius:6px;overflow:hidden;background:#000;box-shadow:0 10px 26px #0006}#song.on .screen{display:block}#song iframe{display:block;width:100%;height:100%;border:0}#song button{line-height:40px;font-size:17px;text-decoration:underline;text-underline-offset:.22em;text-decoration-thickness:1px;text-shadow:0 1px 6px #14201f}
+body:has(#card:not([hidden])) #song:not(.on),body:has(#places:not([hidden])) #song:not(.on),body.home #song{display:none}
+@media(max-width:700px){#song{left:auto;right:14px;text-align:right;bottom:auto;top:calc(58px + var(--t))}}
