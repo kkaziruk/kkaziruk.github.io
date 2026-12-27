@@ -47,8 +47,15 @@ export function makeSound(Ctx = () => new AudioContext()) {
       const c = far(o.fire); to(crackle.gain, c < 25 ? .16 / (1 + (c / 2.6) ** 2) * duck : 0, .3);
       const bay = o.sea ?? 0; if (bay > .05 && ac.currentTime > nextWave) { nextWave = ac.currentTime + 3.4 + Math.random() * 2.6; hiss(0, 4.6, .075 * bay * (.7 + Math.random() * .5), 'lowpass', 300, 1500, .4, 1.5); hiss(1.5, 3.2, .035 * bay, 'highpass', 2600, 1200, .3, .7); } },
     hadeda(n = 1) { for (let i = 0; i < 3; i++) { const t = i * .34 + n * .13; tone(620 - i * 40, t, .26, .05, 'sawtooth', 400); tone(1240 - i * 80, t, .22, .02, 'square', 800); } }, flap() { for (let i = 0; i < 7; i++) hiss(i * .11, .09, .05, 'bandpass', 700, 380, .8, .02); }, thud() { tone(120, 0, .1, .1, 'sine', 60); },
-    step(wet) { hiss(0, wet ? .14 : .09, wet ? .055 : .075, wet ? 'bandpass' : 'lowpass', wet ? 1700 : 640, wet ? 3200 : 220, .8); tone(74, 0, .07, .05, 'sine', 48); },
+    step(wet, on = 'stone', v = 1) { const r = .9 + Math.random() * .2; if (wet) { hiss(0, .14, .055, 'bandpass', 1700 * r, 3200, .8); tone(74, 0, .07, .05, 'sine', 48); return; }
+      if (on === 'grass') { hiss(0, .13, .050 * v, 'bandpass', 2300 * r, 900, .6, .03); hiss(.05, .08, .022, 'highpass', 3800, 2600, .5, .02); }
+      else if (on === 'boards') { tone(168 * r, 0, .10, .085 * v, 'sine', 96); tone(410 * r, 0, .045, .022, 'triangle', 260); hiss(0, .05, .035, 'lowpass', 900, 300, .8, .002); }
+      else if (on === 'sand') { hiss(0, .19, .045 * v, 'bandpass', 1050 * r, 520, .5, .05); }
+      else if (on === 'snow') { for (let i = 0; i < 4; i++) hiss(i * .028 + Math.random() * .012, .035, .050 * v, 'bandpass', (1500 + 420 * i) * r, 900, 2.2, .004); hiss(0, .15, .03, 'lowpass', 700, 300, .7, .03); }
+      else if (on === 'hall') { hiss(0, .03, .07 * v, 'bandpass', 1900 * r, 900, 1.2, .001); tone(96, 0, .06, .05, 'sine', 60); hiss(.11, .10, .012, 'bandpass', 1500, 800, 1, .02); hiss(.21, .12, .006, 'bandpass', 1300, 700, 1, .02); }
+      else { hiss(0, .07, .070 * v, 'lowpass', 820 * r, 240, .8, .003); tone(84 * r, 0, .06, .05, 'sine', 50); } },
     thunder(near) { hiss(.5 + near * 1.6, 5.5, .95 - near * .4, 'lowpass', 420, 60, .5, .25); hiss(1.1 + near * 1.6, 4, .7, 'lowpass', 160, 45, .8, .5); },
+    creak(k) { tone(190 + Math.random() * 30, 0, .22, .018 * k, 'sawtooth', 240); tone(410, .02, .16, .007 * k, 'triangle', 350); }, boot(k) { hiss(0, .07, Math.min(.22, .03 * k), 'lowpass', 620, 190, .8, .002); tone(130, 0, .09, Math.min(.16, .02 * k), 'sine', 70); },
     knock(v = 1) { tone(230, 0, .08, .24 * v, 'triangle', 95); hiss(0, .03, .16 * v, 'bandpass', 2300, 1400, 1.2, .002); },
     paper() { hiss(0, .22, .16, 'bandpass', 2600, 4200, .8, .03); hiss(.16, .2, .10, 'bandpass', 3600, 1900, .9, .04); },
     click() { hiss(0, .03, .2, 'bandpass', 1900, 1200, 2, .001); tone(160, .02, .05, .1, 'triangle', 90); },

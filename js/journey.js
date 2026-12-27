@@ -9,14 +9,15 @@ import { cableway } from './cable.js';
 import { makeHome } from './home.js';
 import { bay } from './bay.js';
 import { mirror, petals } from './mall.js';
+import { garden } from './garden.js';
 import { munich } from './munich.js';
 import { central } from './central.js';
 import { palace } from './palace.js';
 const cl = (v, a, b) => Math.max(a, Math.min(b, v)), ss = (a, b, x) => { const t = cl((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }, mix = (a, b, t) => a + (b - a) * t;
 const ARCH = [1, -115.8], inArch = me => me.z < -109 && me.z > -121 && Math.abs(me.x - 1) < 3;
 export const CHAIN = {
-  joburg: { title: 'Johannesburg', flocks: { hadeda: [[5.5, 0, -17], [-16, 0, -39], [17, 0, -33], [-13, 0, -65]] }, smoke: [['fire', .1, 30], ['pot', .1, 12]], motes: 1, near: me => inArch(me) ? .5 : 1,
-    next: me => Math.hypot(me.x + 13, me.z + 17) < 11 ? { zone: 'home', soon: 1 } : me.z < -22 && (me.z < -115.8 && Math.abs(me.x - 1) < 3 ? { zone: 'mumbai' } : { zone: 'mumbai', soon: 1 }), gloom: me => .92 * ss(-86, -109, me.z), rain: me => ss(-96, -106, me.z) * (inArch(me) ? .15 : 1), wet: me => ss(-94, -108, me.z), air: me => ({ city: .15, night: 0 }), live: [-1e9, 1e9] },
+  joburg: { title: 'Johannesburg', flocks: { hadeda: [[1.6, 0, -10.6], [-16, 0, -39], [17, 0, -33], [-13, 0, -65]] }, smoke: [['fire', .1, 30], ['pot', .1, 12]], motes: 1, near: me => inArch(me) ? .5 : 1,
+    next: me => Math.hypot(me.x + 13, me.z + 17) < 11 ? { zone: 'home', soon: 1 } : me.z < -22 && (me.z < -115.8 && Math.abs(me.x - 1) < 3 ? { zone: 'mumbai' } : { zone: 'mumbai', soon: 1 }), gloom: me => .92 * ss(-86, -109, me.z), rain: me => ss(-96, -106, me.z) * (inArch(me) ? .15 : 1), wet: me => ss(-94, -108, me.z), air: me => ({ city: .15, night: 0 }), live: [-1e9, 1e9], dress(Z, o) { Z.scene = garden(Z, o); } },
   mumbai: { title: 'Mumbai', flocks: { pigeon: [[2, 0, -224], [-9, 0, -246], [7, 0, -205], [-4, 0, -186]] }, smoke: [['tea', .3, 10]], motes: .5, near: me => inArch(me) ? .5 : 1,
     next: me => me.z > -113.5 && me.z < -100 ? { zone: 'joburg', back: 1 } : me.z < -282.6 ? { trip: 'guna' } : me.z < -128 ? { zone: 'guna', soon: 1 } : null, gloom: me => .75 * ss(-128, -118, me.z), rain: me => .8 * ss(-134, -120, me.z) * (inArch(me) ? .15 : 1), wet: () => 1, air: me => ({ city: .7, sea: ss(-122, -140, me.z) }),
     dress(Z, o) { Z.water = sea(Z, { level: -2.7, decks: [[-5.6, -.4, 256.8, 300]], deep: [.035, .040, .070], shallow: [.10, .085, .10], foam: .25, chop: .9 }); const s = Z.meta.spots; Z.far = lights(Z, s.far, { level: -2.7, size: 1.1, wide: 1.5 }); Z.near = lights(Z, s.lamps.filter(p => p[1] > 5), { level: -2.7, size: 1.4, wide: 1.2 }); const p = moored(Z), w = waiting(Z, o.sound); Z.live = (dt, me) => { p(dt); w(dt, me); }; } },

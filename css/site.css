@@ -33,7 +33,7 @@ a{color:inherit;text-underline-offset:.22em;text-decoration-thickness:1px}
 #label b{display:block;font:400 27px/1.1 "Goudy 1911",serif}#label span{font-style:italic}
 @keyframes up{from{opacity:0}}
 /* words sit in the shade of the picture, not in a box */
-#card{position:fixed;z-index:2;left:0;top:0;bottom:0;width:min(47vw,660px);padding:0 9vw 0 calc(6vw + var(--s));display:flex;flex-direction:column;justify-content:center;background:linear-gradient(90deg,#16232bf0 0,#16232be6 52%,#16232b00 100%);animation:up .5s .1s both}
+#card h2.hush{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}#card{position:fixed;z-index:2;left:0;top:0;bottom:0;box-sizing:border-box;overflow:auto;scrollbar-width:none;width:min(47vw,660px);padding:0 9vw 0 calc(6vw + var(--s));display:flex;flex-direction:column;justify-content:safe center;background:linear-gradient(90deg,#16232bf0 0,#16232be6 52%,#16232b00 100%);animation:up .5s .1s both}
 #card h2{font:400 clamp(36px,3.7vw,58px)/1.04 "Goudy 1911",serif;margin:2px 0 14px;outline:0;text-wrap:balance}
 #card .at{font-style:italic;margin:0}#card .t p{margin:0 0 12px;max-width:27em}
 #card .l{margin:6px 0 0;display:flex;flex-wrap:wrap;gap:4px 26px}#card .l a,#card .l button{line-height:44px;font-size:21px;text-decoration:underline;text-underline-offset:.22em;text-decoration-thickness:1px}
@@ -82,7 +82,7 @@ a{color:inherit;text-underline-offset:.22em;text-decoration-thickness:1px}
  #card h2{font-size:34px;margin-bottom:8px}#card .n{margin-top:4px}
  #card:has(.flat){max-height:74vh}#card .flat,#card .flat.small{width:min(100%,38vh);margin:8px auto 16px}
  #line{font-size:23px}#label b{font-size:23px}}
-@media(max-height:640px) and (min-aspect-ratio:4/5){body{font-size:17px}#card{padding-top:64px;width:min(50vw,660px)}#card h2{font-size:34px;margin-bottom:8px}#card .t p{margin-bottom:8px;line-height:1.4}#card .n{margin-top:6px}}
+@media(max-height:640px) and (min-aspect-ratio:4/5){#card .flat,#card .flat.small{width:min(100%,38vh);margin-bottom:12px}#card .big{gap:6px}#card .big button{font-size:23px}#card .big small{font-size:16px}body{font-size:17px}#card{padding-top:64px;width:min(50vw,660px)}#card h2{font-size:34px;margin-bottom:8px}#card .t p{margin-bottom:8px;line-height:1.4}#card .n{margin-top:6px}}
 @media(max-height:480px) and (min-aspect-ratio:4/5){body{font-size:16px}#card h2{font-size:30px;margin-bottom:6px}#card .t p{margin-bottom:6px}#card .n{margin-top:4px}#bar{padding-block:4px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
