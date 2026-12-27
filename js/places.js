@@ -1,16 +1,16 @@
 // One thing to find in each spot. Each place opens the project itself first, its code second. The same list feeds the plain page.
 const G = 'https://github.com/kkaziruk/', P = 'https://kkaziruk.github.io/';
 // c: what you look at (or `spot`, a named point in the place), from: where the view stands (or `off`, measured from the spot)
-// Where every door to the chess trainer leads. Its own site goes here once it is up.
-export const TRAINER = P + 'chess-improvement-system/';
+// Where every door to the chess site leads.
+export const TRAINER = P + 'lekochess';
 // act: what you are invited to do there. The project only shows itself afterwards.
 export const PLACES = [
   { id: 'letter', sub: 'a letter with my name on it', zone: 'joburg', at: 'The gate', act: 'Take the letter out', name: 'The letterbox', c: [1.72, .95, -.85], r: .34, reach: 2.1, letter: true, stand: [.55, 1.7], off: [-.42, .27, 1.4],
     p: [], l: [] },
   { id: 'house', sub: 'about me', zone: 'joburg', at: 'The front door', act: 'Knock', snd: 'knock', name: 'Who lives here', spot: 'house', r: 1.35, off: [2.2, .2, 4.6], reach: 10.5,
     p: ['I’m Kaza-Zack Kazirukanyo, Zack for short. I study at the University of Notre Dame, and I build chips, robots and software.', 'This walk starts in Johannesburg and carries on through places I’ve been. Most stops hold a project, and a few are only there because I like them.'], l: [['GitHub', G.slice(0, -1)]], more: true, indoors: true },
-  { id: 'trainer', sub: 'a chess trainer', zone: 'joburg', at: 'The bay window', act: 'Look up at the board in the window', name: 'Chess Improvement System', spot: 'bay', r: 1.15, off: [3.8, -1.05, 5.8], reach: 13.5, project: true, puzzle: 'Try a puzzle on the big board',
-    p: ['Training for the part of the game with no hints: explain your plan, then see Stockfish test it.'], l: TRAINER ? [['Open the trainer', TRAINER], ['See the code', G + 'chess-improvement-system']] : [] },
+  { id: 'trainer', sub: 'a chess trainer', zone: 'joburg', at: 'The bay window', act: 'Look up at the board in the window', name: 'Lekochess', spot: 'bay', r: 1.15, off: [3.8, -1.05, 5.8], reach: 13.5, project: true, puzzle: 'Try a puzzle on the big board',
+    p: ['Training for the part of the game with no hints: explain your plan, then see Stockfish test it.', 'There are also lessons and films on the openings, and 1,158 World Championship games to go through.'], l: TRAINER ? [['Open Lekochess', TRAINER], ['See the code', G + 'lekochess']] : [] },
   { id: 'lectures', sub: 'matches lecturers to alumni clubs', zone: 'joburg', at: 'The study', act: 'Look in at the study window', name: 'Hesburgh Lecture matching', spot: 'desk', r: .85, off: [2.6, .05, 4.1], reach: 7,
     p: ['It matches Notre Dame faculty to alumni clubs, compares several complete schedules and explains every match.'], l: [['Open the matcher', P + 'hesburgh-matching/'], ['Code', G + 'hesburgh-matching']] },
   { id: 'braai', zone: 'joburg', at: 'The fire', act: 'Sit down for lunch', name: 'Lunch is nearly ready', spot: 'pot', r: 2.2, off: [-5.4, 1.7, 5.4], reach: 9.5,
