@@ -11,6 +11,7 @@ export const LIGHT = { // each place has its own hour of the day
   mumbai: { sun: [-.80, .20, -.56], sunC: [1.55, .62, .22], amb: [.030, .030, .058], shadeC: [.86, .88, 1.22], hzA: [.62, .30, .26], hzB: [.15, .13, .31], hzS: [1.10, .50, .20], fog: .0021, fog0: 45, sky: 'world/sky-dusk.webp', bloom: .12, exp: 1.16 },
   dome: { sun: [-.56, .50, .60], sunC: [2.10, 1.60, 1.02], amb: [.036, .046, .058], shadeC: [.78, .98, 1.18], hzA: [.80, .82, .76], hzB: [.34, .54, .78], hzS: [1., .86, .62], fog: .0024, fog0: 50, sky: 'world/sky-fall.webp', bloom: .05, exp: 1.08 },
   panama: { sun: [.70, .46, .52], sunC: [1.92, 1.46, .98], amb: [.044, .052, .062], shadeC: [.86, .96, 1.14], hzA: [.78, .77, .74], hzB: [.40, .57, .76], hzS: [1.05, .84, .60], fog: .0012, fog0: 70, sky: 'world/sky-bay.webp', bloom: .05, exp: 1.06 },
+  home: { sun: [-.70, .52, .34], sunC: [2.1, 1.58, 1.0], amb: [.050, .046, .042], shadeC: [1.02, 1., .95], hzA: [.78, .80, .74], hzB: [.34, .55, .74], hzS: [1., .88, .68], fog: 0, fog0: 90, sky: 'world/sky.webp', bloom: .06, exp: 1.12 },
   cape: { sun: [.60, .42, .58], sunC: [2.0, 1.48, .94], amb: [.040, .050, .064], shadeC: [.80, .96, 1.18], hzA: [.74, .77, .78], hzB: [.32, .54, .78], hzS: [1.04, .82, .60], fog: .0010, fog0: 90, sky: 'world/sky-cape.webp', bloom: .05, exp: 1.06 },
   guna: { sun: [.42, .72, .40], sunC: [2.15, 1.86, 1.42], amb: [.05, .07, .08], shadeC: [.78, 1.04, 1.16], hzA: [.72, .86, .88], hzB: [.24, .56, .82], hzS: [1., .95, .82], fog: .0013, fog0: 70, sky: 'world/sky-sea.webp', bloom: .04, exp: 1.0 },
 };
