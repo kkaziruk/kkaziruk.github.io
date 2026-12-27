@@ -11,6 +11,7 @@ const PROP = {
   shovel(p) { const k = new Kit(), a = dynMat('#9a6a3f'), b = dynMat('#3f6ea0', { gloss: .5 }); k.at(cyl(.015, .015, 1.15, 10), a).at(cyl(.014, .014, .15, 8), a, 0, .58, 0, 0, 0, Math.PI / 2).at(box(.40, .32, .02), b, 0, -.70, .03, -.22); const g = k.build(); g.position.set(0, .06, .36); g.rotation.x = -.92; p.bones.chest.add(g); return g; },
   paint(p, G, o) { const k = new Kit(), a = dynMat('#8f9298', { gloss: .7 }), b = dynMat(o.paint ?? '#8396ad'), w = dynMat('#a5764a'); k.at(cyl(.012, .012, .34, 8), w, 0, -.40, 0).at(cyl(.036, .036, .24, 18), b, 0, -.60, .02, 0, 0, Math.PI / 2); p.bones.arms[0].lo.add(k.build()); const t = new Kit(); t.at(cyl(.12, .11, .24, 22), a, 0, .12, 0).at(cyl(.112, .112, .01, 22), b, 0, .236, 0).at(box(1.7, .012, 1.0), dynMat('#e3dccb'), .35, .012, .05, 0, .12, 0); const g = t.build(); g.position.set(o.at[0] + .55, o.y, o.at[1] + .25); G.add(g); },
 };
+const i0 = a => a.q.at[0] > -4 ? Math.PI : 0; // half of them start on the other foot
 export function folk(Z, L, o) {
   const G = new T.Group(), all = (o.lite ? L.slice(0, 2) : L).map((q, i) => {
     const p = person(look(q.look)), s = shadow(), h = q.h ?? 0, sit = q.do === 'read' || q.do === 'sit', y = q.y ?? Z.height(...q.at) + (q.dy ?? 0); q.y = y; G.add(p.root, s); PROP[q.do]?.(p, G, q); p.root.position.set(q.at[0], y, q.at[1]); p.root.rotation.y = h; s.position.set(q.at[0], (sit ? y - (q.drop ?? .46) : y) + .03, q.at[1]); if (sit && q.drop === 0) s.visible = false;
@@ -21,6 +22,7 @@ export function folk(Z, L, o) {
     if (q.to) { // there and back, stopping rather than running into you
       const X = q.to[0] - q.at[0], W = q.to[1] - q.at[1], len = Math.hypot(X, W), h = Math.atan2(X * a.d, W * a.d), ahead = D < 1.7 && Math.sin(h) * dx + Math.cos(h) * dz > 0; a.v = mix(a.v, ahead ? 0 : q.v ?? 1.35, 1 - Math.exp(-dt * 3)); a.u += a.v * a.d * dt / len; if (a.u > 1 || a.u < 0) { a.u = cl(a.u); a.d = -a.d; } r.position.set(q.at[0] + X * a.u, 0, q.at[1] + W * a.u); q.y = r.position.y = Z.height(r.position.x, r.position.z); r.rotation.y = turn(r.rotation.y, h, 1 - Math.exp(-dt * 5)); a.s.position.set(r.position.x, q.y + .03, r.position.z); a.ph += a.v * dt * 2.35; p.animate(t, a.ph, Math.min(1.7, a.v / (q.v > 2 ? 2 : 1.35))); }
     else p.animate(t, 0, 0);
+    if (q.dance && Z.beat) { const b = Z.beat, w = Z.phase, s = Math.sin(w / 2 + i0(a)), u = Math.abs(Math.sin(w)); r.rotation.y = a.h + Math.atan2(Math.sin(Math.atan2(-2.4 - q.at[0], -98.4 - q.at[1]) - a.h), Math.cos(Math.atan2(-2.4 - q.at[0], -98.4 - q.at[1]) - a.h)) * b + .35 * s * b; r.position.y = q.y + .035 * u * b; r.position.x = q.at[0] + .13 * s * b; B.chest.rotation.z = -.12 * s * b; B.legs.forEach(({ thigh, shin }, i) => { const h = Math.max(0, i ? s : -s) * b; thigh.rotation.x = -.42 * h; shin.rotation.x = .62 * h; }); B.arms.forEach(({ up, lo }, i) => { up.rotation.set(-.55 * b - .35 * u * b, 0, (i ? 1 : -1) * (.18 + .20 * u) * b); lo.rotation.x = -1.35 * b; }); p.head.rotation.z = .08 * s * b; } else if (q.dance) { r.position.x = q.at[0]; r.rotation.y = a.h; }
     if (a.sit) { p.sit(); r.position.y = q.y; } const face = Math.atan2(Math.sin(Math.atan2(dx, dz) - r.rotation.y), Math.cos(Math.atan2(dx, dz) - r.rotation.y)), [R, S] = B.arms;
     if (q.do === 'read') { for (const [i, w] of [R, S].entries()) { w.up.rotation.set(-.62, 0, (i ? 1 : -1) * .04); w.lo.rotation.x = -1.12; } B.chest.rotation.x = .10; p.head.rotation.x = .34 * (1 - a.k); p.head.rotation.y *= .3; }
     if (q.do === 'sit') { p.head.rotation.y = (q.toward ?? 0) * (.55 + .2 * Math.sin(t * .6)) * (1 - a.k); p.head.rotation.x = .05 + .05 * Math.sin(t * 2.1) * (Math.sin(t * .37) > .1 ? 1 : 0); B.chest.rotation.x = .12; }
@@ -62,6 +64,12 @@ export const FOLK = {
     { do: 'sit', at: [4.92, -182.3], y: .69, drop: .69, h: -1.52, toward: .5, look: { skin: 6, hair: 'fade', top: 'tee', topC: 1, bottomC: 9, shoeC: 8 } },
     { at: [-5.8, -143.5], to: [-4.4, -151.0], v: .9, look: { skin: 5, hair: 'braids', hairC: 0, top: 'print', topC: 4, bottomC: 8, shoeC: 8 } }],
   panama: [
+    { dance: 1, at: [-4.35, -101.0], h: 2.35, look: { skin: 5, body: 'curvy', hair: 'puffs', top: 'print', topC: 1, bottom: 'skirt', bottomC: 7, shoeC: 8 } },
+    { dance: 1, at: [-3.45, -101.95], h: -.78, look: { skin: 6, hair: 'fade', face: 'short', head: 'straw', top: 'tee', topC: 7, bottom: 'shorts', bottomC: 4, shoeC: 8 } },
+    { dance: 1, at: [-.55, -101.6], h: -.4, look: { skin: 4, height: 'short', hair: 'pony', hairC: 1, top: 'tee', topC: 5, bottom: 'shorts', bottomC: 9, shoeC: 7 } },
+    { do: 'sit', at: [-2.67, -104.86], y: .47, h: 2.07, toward: .6, look: { skin: 3, body: 'broad', hair: 'fade', hairC: 6, face: 'tache', top: 'print', topC: 5, bottomC: 8, shoeC: 8 } },
+    { do: 'sit', at: [-2.33, -104.24], y: .47, h: 2.07, toward: -.6, look: { skin: 5, hair: 'bob', hairC: 6, glasses: 'round', top: 'tee', topC: 1, bottom: 'skirt', bottomC: 4, shoeC: 8 } },
+    { at: [3.2, -90.5], to: [10.5, -99.5], v: 1.05, look: { skin: 6, hair: 'braids', top: 'tee', topC: 3, bottomC: 9, shoeC: 7 } },
     { do: 'read', at: [-4.52, -30.6], y: .47, h: PI / 2, look: { skin: 3, body: 'broad', hair: 'fade', hairC: 6, face: 'tache', glasses: 'round', top: 'print', topC: 5, bottomC: 7, shoeC: 8 } },
     { at: [-1.1, -34], to: [-1.1, -78], v: .85, look: { skin: 4, hair: 'long', hairC: 1, top: 'tee', topC: 1, bottom: 'skirt', bottomC: 7, shoeC: 8 } },
     { do: 'photo', at: [20, -101.8], h: PI / 2, look: { skin: 5, hair: 'fade', head: 'straw', top: 'print', topC: 4, bottom: 'shorts', bottomC: 8, shoeC: 7 } }],
