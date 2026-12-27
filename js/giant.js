@@ -22,7 +22,7 @@ export function makeGiant(zone, { calm, sound, S, lite }) {
           float d = fract(y / 9. - time * (.35 + .5 * r) + r * 9.); c += (cu + .35) * line * smoothstep(.06, .0, d) * step(.55, r) * 3.2; c *= exp(-y * .05) + .25; }
         gl_FragColor = vec4(c * mix(.05, 1., k), 0.); }` })); pit.position.set(CX, top - .09, CZ); pit.rotation.y = A; pit.renderOrder = -1; zone.g.add(pit); pit.updateMatrixWorld();
   // ---- the carved set takes the place of the plain one as soon as it has arrived
-  let stone = null; const pole = { x: CX, z: CZ, t: 0 }; if (new URLSearchParams(location.search).has('stone')) zone.extra = makeStone(zone, { men, tiles, top, x: CX, z: CZ, lite }).then(s => { stone = s; stir = true; }).catch(e => console.warn(e));
+  let stone = null; const pole = { x: CX, z: CZ, t: 0 }; zone.extra = makeStone(zone, { men, tiles, top, x: CX, z: CZ, lite }).then(s => { stone = s; stir = true; }).catch(e => console.warn(e));
   const breathe = (dt, U) => { // squares lift towards you, or under the pointer, and lie flat for anyone who is playing
     if (!stone) return; const v = U.me.value, dx = v.x - CX, dz = v.z - CZ, d = Math.hypot(dx, dz), still = calm() || busy || fall || sel || mode === 'puzzle'; pole.t -= dt; const near = clamp((10.5 - d) / 4, 0, 1), want = still ? 0 : near * near * (3 - 2 * near) * (hov ? .35 : 1), k = Math.min(1, 1.7 / (d || 1)), aimed = pole.t > 0;
     const moved = stone.toward(want, aimed ? pole.x : CX + dx * k, aimed ? pole.z : CZ + dz * k, dt); if (fall) return; if (moved) { stir = true; for (const m of tiles) stone.raise(m, m.h, m.h.y); }

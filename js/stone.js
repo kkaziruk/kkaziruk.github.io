@@ -27,7 +27,7 @@ const FS = `varying vec3 vW, vP; varying vec2 vU; varying vec4 vI, vQ; uniform s
     #if SLAB
       vec3 e = vec3(ember.x, top - .30, ember.z) - vW; float dn = max(dot(N, normalize(vec3(e.x * .35, -1., e.z * .35))), 0.); col += (al + .05) * am * dn * g * 1.1 * ao; col += (al + .03) * am * g * .55 * smoothstep(.45, .485, max(abs(vP.x), abs(vP.z))) * smoothstep(.05, -.05, vP.y);
     #else
-      col += al * sss * am * g * exp(-up * 3.1) * mix(.75, 1.2, thin) * mix(1., .25, dark); vec3 L2 = normalize(vec3(ember.x - vW.x, -.55, ember.z - vW.z)); vec2 q = ember.xz - vW.xz; col += al * am * ember.w * max(dot(N, L2) * .7 + .3, 0.) * exp(-dot(q, q) / 4.5) * exp(-up * 1.5) * .30 * ao;
+      col += al * vec3(2.3, 1.36, .46) * mix(1., .4, dark) * g * exp(-up * 3.1) * mix(.55, 1.05, thin); vec3 L2 = normalize(vec3(ember.x - vW.x, -.55, ember.z - vW.z)); vec2 q = ember.xz - vW.xz; col += al * vec3(2.4, 1.36, .44) * ember.w * max(dot(N, L2) * .7 + .3, 0.) * exp(-dot(q, q) / 4.5) * exp(-up * 1.5) * .30 * ao;
     #endif
     col += al * hot.w * .35 * vec3(1., .86, .6) * smoothstep(1.5, .3, distance(vW, hot.xyz));
     gl_FragColor = vec4(max(haze(col, cameraPosition, vW), 0.), 0.); }`.replace('uniform float top;', 'uniform float top; uniform vec4 hot;');
