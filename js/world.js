@@ -8,7 +8,7 @@ export const tex = (n, srgb) => { if (texs[n]) return texs[n]; const t = texs[n]
 // shared by everything, everywhere
 export const U = { row: { value: -1 }, time: { value: 0 }, mist: { value: new T.Vector4(1, 1, 1, 0) }, hot: { value: new T.Vector4() }, me: { value: new T.Vector4(0, -99, 0, 0) }, icam: { value: new T.Vector3() }, rs: { value: null }, rv: { value: new T.Matrix4() }, gloom: { value: 0 }, flash: { value: 0 }, wet: { value: 0 }, h: { value: 700 }, ember: { value: new T.Vector4(0, -99, 0, 0) } };
 export const LIGHT = { // each place has its own hour of the day
-  joburg: { sun: [-.46, .28, -.58], sunC: [3.0, 1.80, .82], floor: .30, amb: [.205, .19, .20], shadeC: [.94, .94, 1.10], hzA: [.96, .72, .50], hzB: [.42, .54, .72], hzS: [1.36, .86, .46], fog: .0050, fog0: 32, glo: .72, shaft: .36, dapple: .13, low: [.24, 2.8, 32], sky: 'world/sky.webp', bloom: .08, exp: 1.10 },
+  joburg: { sun: [-.46, .28, -.58], sunC: [3.0, 1.80, .82], floor: .30, amb: [.205, .19, .20], shadeC: [.94, .94, 1.10], hzA: [.96, .72, .50], hzB: [.42, .54, .72], hzS: [1.36, .86, .46], fog: .0050, fog0: 32, glo: .72, shaft: .36, dapple: .075, low: [.24, 2.8, 32], sky: 'world/sky.webp', bloom: .08, exp: 1.10 },
   mumbai: { sun: [-.80, .20, -.56], sunC: [1.55, .62, .22], amb: [.030, .030, .058], shadeC: [.86, .88, 1.22], hzA: [.62, .30, .26], hzB: [.15, .13, .31], hzS: [1.10, .50, .20], fog: .0021, fog0: 45, sky: 'world/sky-dusk.webp', bloom: .12, exp: 1.16 },
   dome: { sun: [-.56, .50, .60], sunC: [2.10, 1.60, 1.02], amb: [.036, .046, .058], shadeC: [.78, .98, 1.18], hzA: [.80, .82, .76], hzB: [.34, .54, .78], hzS: [1., .86, .62], fog: .0024, fog0: 50, sky: 'world/sky-fall.webp', bloom: .05, exp: 1.08 },
   panama: { sun: [.70, .74, .52], sunC: [1.92, 1.50, 1.04], floor: .34, amb: [.105, .118, .138], shadeC: [.86, .96, 1.14], hzA: [.78, .77, .74], hzB: [.40, .57, .76], hzS: [1.05, .84, .60], fog: .0017, fog0: 70, sky: 'world/sky-bay.webp', bloom: .05, exp: 1.06 },
@@ -51,7 +51,11 @@ const VS = `uniform vec3 lo, sp, icam, ilo, isp; uniform vec4 uvr, me; uniform f
   vec3 rot(vec4 q, vec3 v){ return v + 2. * cross(q.xyz, cross(q.xyz, v) + q.w * v); }
   void main(){ vec3 p; vS = 1.; vE = 0.; vU = vec2(0.); float sw = 0.;
     #if INST == 1 || INST == 3
-      vec4 q = normalize(iq); float s = ic.w * smax; p = lo + ip * sp; vC = ic.rgb * ic.rgb * cr * gc; vL = il.rgb * il.rgb * lr; vS = il.w; vU = gu;
+      vec4 q = normalize(iq); float s = ic.w * smax; p = lo + ip * sp;
+      #if SWAY && !PUSH
+        s *= smoothstep(.8, 3.2, distance(p, cameraPosition)); // a blossom right at the lens makes room
+      #endif
+      vC = ic.rgb * ic.rgb * cr * gc; vL = il.rgb * il.rgb * lr; vS = il.w; vU = gu;
       #if INST == 1
         sw = iw; vL *= 1.7; p += rot(q, gp) * s; vN = rot(q, gn);
       #else

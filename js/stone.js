@@ -22,12 +22,16 @@ const FS = `varying vec3 vW, vP; varying vec2 vU; varying vec4 vI, vQ; uniform s
     #if !SLAB
       float bk = pow(max(dot(-V, sun), 0.), 2.) * (.35 + .65 * thin) + .10 * thin; col += al * sss * sunC * bk * (.35 + .65 * sh) * dim * smoothstep(.5, -.6, nl) * .60; // the sun coming through the stone
     #endif
-    vec3 R = reflect(-V, N), Hv = normalize(V + sun); float nv = max(dot(N, V), 0.), F = .04 + .96 * pow(1. - nv, 5.) * (1. - ro), a2 = pow(ro, 4.) + 1e-4, nh = max(dot(N, Hv), 0.), D = a2 / (3.1416 * pow(nh * nh * (a2 - 1.) + 1., 2.)); col += env(R, ro) * F * ao * (1. - ro * .5) + sunC * min(D * .06, 6.) * max(nl, 0.) * sh;
+    vec3 R = reflect(-V, N), Hv = normalize(V + sun); float nv = max(dot(N, V), 0.), F = .04 + .96 * pow(1. - nv, 5.) * (1. - ro), a2 = pow(ro, 4.) + 1e-4, nh = max(dot(N, Hv), 0.), D = a2 / (3.1416 * pow(nh * nh * (a2 - 1.) + 1., 2.));
+    #if SLAB
+      F = min(F, mix(.20, .028, dark)); // worn stone: a low sky must not wash the dark squares out
+    #endif
+    col += env(R, ro) * F * ao * (1. - ro * .5) + sunC * min(D * .06, 6.) * max(nl, 0.) * sh;
     vec3 am = vec3(2.7, 1.28, .30); float g = vI.z; // the light from below
     #if SLAB
       vec3 e = vec3(ember.x, top - .30, ember.z) - vW; float dn = max(dot(N, normalize(vec3(e.x * .35, -1., e.z * .35))), 0.); col += (al + .05) * am * dn * g * 1.1 * ao; col += (al + .03) * am * g * .55 * smoothstep(.45, .485, max(abs(vP.x), abs(vP.z))) * smoothstep(.05, -.05, vP.y);
     #else
-      col += al * vec3(2.3, 1.36, .46) * mix(1., .4, dark) * g * exp(-up * 3.1) * mix(.55, 1.05, thin); vec3 L2 = normalize(vec3(ember.x - vW.x, -.55, ember.z - vW.z)); vec2 q = ember.xz - vW.xz; col += al * vec3(2.4, 1.36, .44) * ember.w * max(dot(N, L2) * .7 + .3, 0.) * exp(-dot(q, q) / 4.5) * exp(-up * 1.5) * .30 * ao;
+      col += al * vec3(1.55, .84, .30) * mix(1., .55, dark) * g * exp(-up * 3.6) * mix(.35, 1., thin) * (.30 + .70 * smoothstep(.45, -.75, N.y)) * ao; vec3 L2 = normalize(vec3(ember.x - vW.x, -.55, ember.z - vW.z)); vec2 q = ember.xz - vW.xz; col += al * vec3(2.4, 1.36, .44) * ember.w * max(dot(N, L2) * .7 + .3, 0.) * exp(-dot(q, q) / 4.5) * exp(-up * 1.5) * .20 * ao;
     #endif
     col += al * hot.w * .35 * vec3(1., .86, .6) * smoothstep(1.5, .3, distance(vW, hot.xyz));
     gl_FragColor = vec4(max(haze(col, cameraPosition, vW), 0.), .015); }`.replace('uniform float top;', 'uniform float top; uniform vec4 hot;');
