@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Kaza-Zack Kazirukanyo</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Chips, robots and software, in a world you can walk through.">
+<meta property="og:title" content="Kaza-Zack Kazirukanyo">
+<meta property="og:description" content="Chips, robots and software, in a world you can walk through.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://kkaziruk.github.io/">
+<meta property="og:image" content="https://kkaziruk.github.io/img/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://kkaziruk.github.io/">
+<link rel="icon" href="img/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body class="home">
+<h1 class="sr">Kaza-Zack Kazirukanyo. I build chips, robots and software.</h1>
+<picture id="poster"><source media="(max-aspect-ratio: 4/5)" srcset="img/home-tall.webp"><img src="img/home.webp" alt="An old stone house with a red iron roof behind a low garden wall, a small runner with an orange backpack on a brick path that curves past the front door and on under jacarandas"></picture>
+<canvas id="scene" tabindex="0" aria-label="A world you can run through. Arrow keys or W, A, S and D run, dragging looks around, Enter opens what you are near. The Places menu goes straight to each project."></canvas>
+<header id="bar"><button id="home">Kaza-Zack</button><nav aria-label="Site"><button id="lookb">Character</button><button id="placesb" aria-expanded="false" aria-controls="places">Places</button><button id="plainb"><span class="wide">All </span>projects</button><button id="sound" aria-pressed="true">Sound on</button></nav></header>
+<nav id="places" aria-label="Places in the world" hidden><ol></ol></nav>
+<p id="load" role="status">Opening the gate</p>
+<p id="hint" hidden></p>
+<div id="label" hidden><b></b><span></span></div>
+<section id="card" hidden aria-live="polite"><p class="at"></p><h2 tabindex="-1"></h2><div class="t"></div><p class="l"></p><p class="n"><button id="back">Back to the walk</button><button id="next"></button></p></section>
+<section id="dial" hidden aria-label="Telephone"><div class="face"></div><div class="side"><h2 tabindex="-1">Stuck on something?<br>Ring 555 0127</h2><p class="say" aria-live="polite"></p><p class="so" aria-label="Dialled so far"></p><p class="l"><button id="dialoff">Put it down</button></p></div></section>
+<section id="call" hidden aria-label="Phone call with Voxa"><p id="line" aria-live="polite"></p><div id="answers"></div></section>
+<section id="look" hidden aria-label="Change your runner"><h2>Your runner</h2><div class="rows"></div><p class="l"><button id="lookok">Done</button><button id="lookr">Surprise me</button></p></section>
+<p id="say" aria-live="polite" hidden></p>
+<p id="trip" hidden><button id="skip">Skip the flight</button></p>
+<div id="veil"></div>
+<div id="fade"></div>
+<main id="plain" hidden>
+<header class="top"><img src="img/p/home.webp" alt="A white gabled house and a brick path under flowering jacaranda trees"><div class="in"><h1>Kaza-Zack Kazirukanyo</h1><p>Zack for short. I study at the University of Notre Dame, and I build chips, robots and software.</p><p class="l"><button id="walkb" class="main">Walk through the world</button><a href="https://github.com/kkaziruk">GitHub</a></p></div></header>
+<div id="list"></div>
+<footer class="in"><p>These pictures are all from the world I’m building. You can walk through it.</p><p class="l"><button id="walkb2" class="main">Walk through the world</button><a href="https://github.com/kkaziruk">github.com/kkaziruk</a></p></footer></main>
+<noscript><style>#load,#bar{display:none}</style><p class="ns">This world needs JavaScript. The projects are at <a href="https://github.com/kkaziruk">github.com/kkaziruk</a>.</p></noscript>
+<script type="module" src="js/walk.js"></script>
+</body>
+</html>

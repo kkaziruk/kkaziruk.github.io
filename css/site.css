@@ -1,0 +1,87 @@
+/* Two Goudy faces: Johannesburg was building houses like this one when they were cut. */
+@font-face{font-family:"Goudy 1911";src:url(../fonts/GoudyBookletter1911.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Mill Goudy";src:url(../fonts/SortsMillGoudy-Regular.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Mill Goudy";src:url(../fonts/SortsMillGoudy-Italic.woff2) format("woff2");font-style:italic;font-display:swap}
+:root{color-scheme:light;--cream:#fdf6e6;--ink:#2c2a33;--iron:#1e2b2b;--jac:#5b48a8;--red:#a3332c;--sky:#3f7cab;--s:env(safe-area-inset-left);--t:env(safe-area-inset-top);--b:env(safe-area-inset-bottom)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{font-variant-numeric:lining-nums;margin:0;overflow:hidden;background:var(--sky);color:var(--cream);font:19px/1.5 "Mill Goudy","Goudy Old Style",Georgia,serif}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;min-height:44px}
+a{color:inherit;text-underline-offset:.22em;text-decoration-thickness:1px}
+:focus-visible{outline:2px solid var(--cream);outline-offset:4px;border-radius:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#poster,#poster img,#scene,#fade{position:fixed;inset:0;width:100%;height:100%}
+#poster img{object-fit:cover}
+#scene{opacity:0;transition:opacity .9s;touch-action:none;outline:0;cursor:grab}
+#scene.on{opacity:1}#scene.hot{cursor:pointer}#scene.drag{cursor:grabbing}
+#fade{background:#dfe6da;opacity:0;pointer-events:none;transition:opacity .28s}#fade.on{opacity:1}
+#bar{position:fixed;z-index:3;inset:0 0 auto;display:flex;justify-content:space-between;align-items:center;padding:calc(14px + var(--t)) calc(32px + var(--s)) 14px;pointer-events:none;background:linear-gradient(#0f2233c4,#0f223380 55%,#0f223300);text-shadow:0 1px 8px #0f2233cc}
+#bar button{pointer-events:auto}#bar nav{display:flex;gap:30px}
+#home{font:25px/1 "Goudy 1911",serif;transition:opacity .5s}.home #home{opacity:0;pointer-events:none!important}
+#bar nav button:hover,#places button:hover,#card button:hover{text-decoration:underline;text-underline-offset:.3em;text-decoration-thickness:1px}
+/* the menu is the painted board you find on a garden gate */
+#places{position:fixed;z-index:4;top:calc(66px + var(--t));right:calc(32px + var(--s));background:var(--iron);border-radius:3px;padding:14px 8px;box-shadow:0 12px 40px #0b1a2266}
+#places ol{list-style:none;margin:0;padding:0}
+#places button{display:grid;grid-template-columns:auto auto;justify-content:space-between;gap:26px;width:100%;text-align:left;padding:7px 18px;align-items:baseline}
+#places button i{opacity:.8}
+#places .z{padding:12px 18px 2px;font:22px/1.2 "Goudy 1911",serif}#places .z:first-child{padding-top:2px}
+#places{max-height:calc(100vh - 90px);overflow:auto}
+#load,#hint{position:fixed;left:50%;bottom:calc(30px + var(--b));transform:translateX(-50%);margin:0;text-align:center;text-shadow:0 1px 8px #1a1420,0 0 2px #1a1420;transition:opacity .6s;pointer-events:none;width:max-content;max-width:calc(100vw - 40px)}
+/* a name appears beside the thing itself */
+#label{position:fixed;z-index:2;left:0;top:0;cursor:pointer;text-shadow:0 1px 10px #14101cd0,0 0 3px #14101cb0;line-height:1.15;padding:9px 18px 11px 16px;background:linear-gradient(90deg,#14101cb8,#14101c70 70%,#14101c00);border-left:1px solid #fdf6e6cc;animation:up .3s both}
+#label b{display:block;font:400 27px/1.1 "Goudy 1911",serif}#label span{font-style:italic}
+@keyframes up{from{opacity:0}}
+/* words sit in the shade of the picture, not in a box */
+#card{position:fixed;z-index:2;left:0;top:0;bottom:0;width:min(47vw,660px);padding:0 9vw 0 calc(6vw + var(--s));display:flex;flex-direction:column;justify-content:center;background:linear-gradient(90deg,#16232bf0 0,#16232be6 52%,#16232b00 100%);animation:up .5s .1s both}
+#card h2{font:400 clamp(36px,3.7vw,58px)/1.04 "Goudy 1911",serif;margin:2px 0 14px;outline:0;text-wrap:balance}
+#card .at{font-style:italic;margin:0}#card .t p{margin:0 0 12px;max-width:27em}
+#card .l{margin:6px 0 0;display:flex;flex-wrap:wrap;gap:4px 26px}#card .l a,#card .l button{line-height:44px;font-size:21px;text-decoration:underline;text-underline-offset:.22em;text-decoration-thickness:1px}
+#card .n{display:flex;flex-wrap:wrap;gap:0 26px;margin:22px 0 0;opacity:.9}
+#veil{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:0;background:radial-gradient(120% 90% at 50% 40%,#fff6ea,#f0d9d6 60%,#d9c6d6)}
+/* changing the runner */
+#look{position:fixed;z-index:2;right:0;top:0;bottom:0;width:min(430px,100vw);padding:calc(74px + var(--t)) calc(32px + var(--s)) 24px 40px;overflow:auto;background:linear-gradient(270deg,#16232bf2 0,#16232be6 70%,#16232b00 100%);animation:up .4s both}
+#look h2{font:400 38px/1 "Goudy 1911",serif;margin:0 0 12px}
+#look .row{display:grid;grid-template-columns:1fr 40px 118px 40px;align-items:center;min-height:38px}#look .row b{font-weight:400;font-style:italic}#look .row button{font-size:26px;line-height:1;min-height:38px}
+#look .v{text-align:center}#look .sw{height:20px;width:44px;border-radius:3px;justify-self:center;box-shadow:0 0 0 1px #fdf6e655}
+#look .l{display:flex;gap:28px;margin:14px 0 0}#look .l button{font-size:21px;text-decoration:underline;text-underline-offset:.22em;text-decoration-thickness:1px}
+#trip{position:fixed;z-index:3;left:50%;bottom:calc(26px + var(--b));transform:translateX(-50%);margin:0;text-shadow:0 1px 8px #1a1420,0 0 2px #1a1420}#trip button{text-decoration:underline;text-underline-offset:.22em;text-decoration-thickness:1px}
+#say{position:fixed;z-index:3;left:50%;bottom:calc(74px + var(--b));transform:translateX(-50%);margin:0;width:max-content;max-width:calc(100vw - 40px);background:#16232bee;border-radius:4px;padding:11px 20px 12px;font:400 23px/1.25 "Goudy 1911",serif;text-align:center}#say.new{animation:say .35s ease-out}@keyframes say{from{opacity:0;transform:translate(-50%,8px)}}
+#call{position:fixed;z-index:3;left:50%;bottom:calc(26px + var(--b));transform:translateX(-50%);width:min(680px,calc(100vw - 32px));background:#16232bee;border-radius:4px;padding:20px 26px 14px;text-align:center}
+#line{font:400 27px/1.25 "Goudy 1911",serif;margin:0 0 8px;min-height:2.5em;display:grid;place-items:center}
+#answers{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 26px}#answers button{text-decoration:underline;text-underline-offset:.25em;text-decoration-thickness:1px}#answers .quiet{color:#f3b5a8}
+/* the plain page: everything, no 3D */
+#dial{position:fixed;z-index:3;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;align-items:center;gap:44px;padding:30px 44px;width:max-content;max-width:calc(100vw - 24px);background:#16232bee;border-radius:4px;animation:in .45s .35s both}@keyframes in{from{opacity:0}}
+#dial .face{width:min(330px,42vh);flex:none}#dial svg{display:block;width:100%;overflow:visible;user-select:none;-webkit-user-select:none}#dial .body{fill:#121110}#dial .plate{fill:#efe7d2}#dial text{font:600 27px "Mill Goudy",Georgia,serif;text-anchor:middle;fill:#1a1a1c}#dial .disc{fill:#22211f;stroke:#4b4842;stroke-width:1.5}#dial .hole{fill:transparent;cursor:pointer}#dial .hole:hover{fill:#d9a4413d}#dial .hole:focus-visible{outline:0;stroke:var(--cream);stroke-width:3}#dial .hub{fill:#a3332c;stroke:#efe7d2;stroke-width:3}#dial .lab{font:400 19px "Goudy 1911",serif;fill:#fdf6e6}#dial .stop{stroke:#d5cdb8;stroke-width:9;stroke-linecap:round;fill:none}
+#dial .side{width:15.5em}#dial h2{font:400 31px/1.12 "Goudy 1911",serif;margin:0 0 14px;padding:16px 18px 18px;background:#f3ead4;color:#2a2622;transform:rotate(-1.4deg);outline:0}#dial .say{margin:0 0 8px;min-height:3em}#dial .so{font:400 34px/1.1 "Goudy 1911",serif;margin:0;letter-spacing:.04em}#dial .l{margin:8px 0 0}#dial .l button{text-decoration:underline;text-underline-offset:.22em;text-decoration-thickness:1px}
+@media(max-width:700px){#dial{flex-direction:column;gap:14px;padding:18px 20px}#dial .face{width:min(290px,40vh)}#dial .side{width:min(290px,80vw)}#dial h2{font-size:25px;padding:10px 14px;margin-bottom:8px}#dial .say{min-height:0}}
+#card .big{display:grid;gap:12px;margin:4px 0 14px}#card .big button{text-align:left;font:400 28px/1.12 "Goudy 1911",serif;padding:4px 0 4px 16px;border-left:2px solid #e0b24d}#card .big button:hover{text-decoration:none;border-left-width:7px;padding-left:11px}#card .big small{display:block;font:400 18px/1.35 "Mill Goudy",Georgia,serif;margin-top:3px}
+#card input{font:inherit;color:inherit;background:none;border:0;border-bottom:1px solid;width:13em;height:0;padding:0;opacity:0}#card input:focus{height:40px;opacity:1}
+#label{display:flex;align-items:center;gap:14px;padding:9px 16px 10px;background:#14201fd9;border:0;border-radius:4px}#label span{font-style:normal;font-size:16px;line-height:1;padding:6px 9px 5px;border:1px solid #fdf6e6b3;border-bottom-width:3px;border-radius:5px}#label span:empty{display:none}
+#hint{background:#14201fcc;border-radius:4px;padding:9px 18px}
+#places{max-height:calc(100dvh - 84px - var(--t) - var(--b));overflow:auto;overscroll-behavior:contain;scrollbar-color:#fdf6e6aa #1e2b2b}#places button{padding-block:4px;min-height:38px}
+#look .rows{max-width:360px}@media(min-width:701px){#look{display:flex;flex-direction:column;padding-top:calc(62px + var(--t));padding-bottom:16px;background:linear-gradient(270deg,#16232bf5 0,#16232bf2 86%,#16232b00 100%)}#look .rows{flex:1 1 auto;overflow:auto;min-height:0}#look .l{flex:none}#look h2{margin-top:0;margin-bottom:6px}}#look[hidden]{display:none}
+#card .l .main{text-decoration:none;background:#f2c14e;color:#1b2322;border-radius:4px;padding:0 20px;margin-right:4px}#card .l .main:hover{background:#ffd56e}#card .l{align-items:center}
+.ns{position:fixed;inset:auto 0 0;margin:0;padding:20px;background:var(--iron);text-align:center}
+#bar button{white-space:nowrap}
+@media(max-width:560px){.wide{display:none}#bar nav{gap:13px!important}#bar button{font-size:16px!important;padding-left:0!important;padding-right:0!important}}
+@media(max-aspect-ratio:4/5),(max-width:760px){
+ body{font-size:18px}#bar{padding-inline:18px}#bar nav{gap:16px}#home{font-size:21px}
+ #places{left:12px;right:12px}#look{top:auto;width:auto;left:0;max-height:52vh;padding:44px 22px calc(14px + var(--b));background:linear-gradient(0deg,#16232bf5 0,#16232bf0 84%,#16232b00 100%)}#look h2{font-size:30px;margin-bottom:4px}
+ #card{top:auto;width:auto;right:0;max-height:56vh;overflow:auto;padding:52px 22px calc(12px + var(--b));justify-content:flex-start;background:linear-gradient(0deg,#16232bf5 0,#16232bf0 78%,#16232b00 100%)}
+ #card h2{font-size:34px;margin-bottom:8px}#card .n{margin-top:4px}
+ #line{font-size:23px}#label b{font-size:23px}}
+@media(max-height:640px) and (min-aspect-ratio:4/5){body{font-size:17px}#card{padding-top:64px;width:min(50vw,660px)}#card h2{font-size:34px;margin-bottom:8px}#card .t p{margin-bottom:8px;line-height:1.4}#card .n{margin-top:6px}}
+@media(max-height:480px) and (min-aspect-ratio:4/5){body{font-size:16px}#card h2{font-size:30px;margin-bottom:6px}#card .t p{margin-bottom:6px}#card .n{margin-top:4px}#bar{padding-block:4px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+#plain{position:fixed;inset:0;z-index:5;overflow:auto;background:#241c4d;color:#fff}#plain .in{max-width:1320px;margin:0 auto;padding-inline:clamp(20px,4vw,56px)}
+#plain .top{position:relative;min-height:min(86vh,820px);display:flex;align-items:flex-start;overflow:hidden}#plain .top img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:35% 60%}#plain .top::after{content:"";position:absolute;inset:0 0 38%;background:linear-gradient(#0f2a45d9,#0f2a4599 60%,#0f2a4500)}#plain .top .in{position:relative;z-index:1;width:100%;padding-top:clamp(28px,6vh,64px)}
+#plain h1{font:400 clamp(44px,7.4vw,112px)/.98 "Goudy 1911",serif;margin:0 0 14px;text-wrap:balance}#plain .top p{font-size:clamp(19px,1.7vw,24px);max-width:30em;margin:0 0 16px}
+#plain section{padding:clamp(44px,6vw,88px) 0}#plain section>.in{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(38px,4.6vw,68px) clamp(22px,2.6vw,38px)}#plain h2{grid-column:1/-1;font:400 clamp(26px,2.4vw,34px)/1.1 "Goudy 1911",serif;margin:0 0 -14px}
+#plain .joburg{background:#3b2d80}#plain .mumbai{background:#5c2546}#plain .guna{background:#0b5560}
+#plain article{grid-column:span 2}#plain .guna article:not(.lead){grid-column:1/-1}#plain article img{display:block;width:100%;height:auto;aspect-ratio:8/5;object-fit:cover;border-radius:3px}#plain .lead,#plain .guna article{grid-column:1/-1;display:grid;grid-template-columns:7fr 5fr;gap:clamp(24px,3.6vw,56px);align-items:center}#plain .guna article:not(.lead){grid-template-columns:5fr 7fr}#plain .guna article:not(.lead) img{order:2}
+#plain h3{font:400 clamp(28px,2.3vw,34px)/1.08 "Goudy 1911",serif;margin:16px 0 8px;text-wrap:balance}#plain .lead h3{font-size:clamp(34px,4.2vw,62px);margin-top:0}#plain article p{margin:0 0 10px;max-width:34em}
+#plain .l{display:flex;flex-wrap:wrap;align-items:center;gap:6px 24px;margin:16px 0 0!important}#plain .l a,#plain .l button{color:#fff;line-height:44px;text-decoration:underline;text-underline-offset:.24em;text-decoration-thickness:1px}#plain .l .main{text-decoration:none;background:#f2c14e;color:#1b2322;border-radius:4px;padding:0 20px}#plain .l .main:hover{background:#ffd56e}
+#plain footer{padding-block:clamp(40px,6vw,76px) calc(48px + var(--b))}#plain footer p{font-size:clamp(20px,2vw,27px);margin:0}
+@media(max-width:860px){#plain section>.in{grid-template-columns:minmax(0,1fr)}#plain article,#plain .lead,#plain .guna article,#plain .guna article:not(.lead){grid-column:auto;display:block}#plain .lead h3{margin-top:16px}#plain .top{min-height:74vh}}
