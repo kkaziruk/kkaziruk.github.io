@@ -7,6 +7,7 @@ import { waiting } from './tuk.js';
 import { lost } from './lost.js';
 import { cableway } from './cable.js';
 import { makeHome } from './home.js';
+import { bay } from './bay.js';
 const cl = (v, a, b) => Math.max(a, Math.min(b, v)), ss = (a, b, x) => { const t = cl((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }, mix = (a, b, t) => a + (b - a) * t;
 const ARCH = [1, -115.8], inArch = me => me.z < -109 && me.z > -121 && Math.abs(me.x - 1) < 3;
 export const CHAIN = {
@@ -21,8 +22,10 @@ export const CHAIN = {
   dome: { title: 'Notre Dame', pitch: -.03, end: 1, smoke: [], flocks: { pigeon: [[-3, 0, -56], [6, 0, -68], [-9, 0, -50], [3, 0, -36]] }, motes: .35, air: me => ({ city: .06, sea: .30 * ss(-30, 4, me.z) }), next: me => me.z < -40 ? { zone: 'cape', soon: 1 } : null, dress(Z, o) { Z.water = sea(Z, { level: -.55, decks: [[-2, 2, -8, 7.6]], deep: [.030, .060, .062], shallow: [.10, .125, .085], foam: .12, chop: .42 }); const p = moored(Z), l = Z.lost = lost(o.sound); Z.g.add(l.G); const c = Z.plane.root, a = c.rotation.y; Z.live = (dt, me) => { p(dt); c.rotation.y = me.z < -20 ? Math.PI - .1 : me.z > -2 && c.rotation.y === a ? a : c.rotation.y; }; } },
   cape: { title: 'Cape Town', pitch: .04, smoke: [], flocks: { pigeon: [[4, 0, -17], [-4, 0, -31], [9, 0, -30]] }, motes: .3, air: me => ({ city: .22, sea: .9 * ss(-48, -12, me.z) }), next: me => me.z < -84 ? { zone: 'ny', soon: 1 } : null,
     dress(Z) { Z.water = sea(Z, { level: -1.9, decks: [[-1.3, 1.3, -7.8, 7.2]], deep: [.018, .070, .110], shallow: [.10, .20, .20], foam: .45, chop: .8 }); const p = moored(Z), c = cableway(Z), q = Z.plane.root, a = q.rotation.y; Z.live = (dt, me) => { p(dt); c(dt); q.rotation.y = me.z < -20 ? Math.PI - .1 : me.z > -2 && q.rotation.y === a ? a : q.rotation.y; }; } },
-  ny: { title: 'New York', pitch: .03, end: 1, smoke: [['steam', .05, 16]], flocks: {}, motes: 0, air: me => ({ city: .30 + .1 * ss(-56, -20, me.z), sea: .35 * ss(-14, 2, me.z) + .3 * ss(-80, -110, me.z) }), next: () => null,
+  ny: { title: 'New York', pitch: .03, mist: me => { const k = ss(-160, -178, me.z), c = ss(-166, -180, me.z); return k ? [mix(.30, .82, c), mix(.29, .70, c), mix(.40, .62, c), .26 * k * k] : null; }, smoke: [['steam', .05, 16]], flocks: {}, motes: 0, air: me => ({ city: .30 + .1 * ss(-56, -20, me.z), sea: .35 * ss(-14, 2, me.z) + .3 * ss(-80, -110, me.z) }), next: me => me.z < -180 ? { zone: 'sf' } : me.z < -40 ? { zone: 'sf', soon: 1 } : null,
     dress(Z, o) { Z.water = sea(Z, { level: -2.4, decks: [[-1.4, 1.4, -8, 7.8]], deep: [.010, .017, .040], shallow: [.026, .036, .056], foam: .2, chop: .6 }); const s = Z.meta.spots; lights(Z, s.far, { level: -2.4, size: 1.1, wide: 1.5 }); lights(Z, s.lamps, { level: -2.4, size: 1.3, wide: 1.2 }); lights(Z, s.bulbs, { level: -2.4, size: .62, wide: .7, c: [.95, .84, .68] }); Z.g.add(snowfall(o.lite ? 700 : 1700)); const p = moored(Z); Z.live = dt => p(dt); } },
+  sf: { title: 'San Francisco', pitch: -.02, end: 1, smoke: [], flocks: { pigeon: [[13, 0, -290], [17, 0, -297]] }, motes: .2, air: me => ({ city: .14 + .2 * ss(-300, -325, me.z), sea: .9 * ss(-300, -262, me.z) }), mist: me => { const k = 1 - ss(-182, -212, me.z); return [.82, .70, .62, .0012 + .26 * k * k]; }, next: me => me.z > -176 ? { zone: 'ny' } : null,
+    dress(Z, o) { Z.water = sea(Z, { level: -28, decks: [], deep: [.030, .080, .100], shallow: [.12, .19, .20], foam: .3, chop: 1. }); lights(Z, Z.meta.spots.far, { level: -28, size: .8, wide: 1, c: [1, .62, .28] }); Z.live = bay(Z, o.sound, o.cam); } },
   home: { title: 'Inside the house', pitch: -.27, end: 1, smoke: [], flocks: {}, near: () => .46, ceiling: () => 3.5, air: () => ({ city: .03 }), next: () => ({ zone: 'dome', soon: 1 }), dress(Z, o) { Z.inn = makeHome(Z, o.sound, o.seenAs); Z.g.add(Z.inn.G); } },
 };
 const FAR = [47.9, -111.3, -2.214]; // at the short jetty on the second island: the plane has come round by the time you get there
