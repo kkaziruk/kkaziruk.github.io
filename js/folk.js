@@ -40,7 +40,7 @@ export const FOLK = {
     { do: 'photo', at: [1.35, -138.6], h: 1.9, look: { skin: 5, hair: 'curls', glasses: 'round', top: 'jacket', topC: 8, extra: 'scarf', extraC: 5 } },
     { do: 'stir', at: [4.0, -54.66], h: 0, look: { skin: 4, body: 'broad', hair: 'fade', head: 'cap', headC: 9, face: 'full', top: 'jacket', topC: 9, extra: 'scarf', extraC: 1, bottomC: 8 } }],
   sf: [
-    { do: 'paint', at: [-9.1, -339.2], shy: 1, h: PI, look: { skin: 2, hair: 'locs', top: 'tee', topC: 7, bottom: 'trousers', bottomC: 4, shoeC: 8 }, paint: '#d9b978' },
+    { do: 'paint', at: [-16.25, -338.95], shy: 1, h: PI, look: { skin: 2, hair: 'locs', top: 'tee', topC: 7, bottom: 'trousers', bottomC: 4, shoeC: 8 }, paint: '#4f86bd' },
     { at: [-.95, -178], to: [-.95, -227], v: 3.1, look: { skin: 7, body: 'slim', hair: 'pony', hairC: 3, top: 'tee', topC: 5, bottom: 'shorts', bottomC: 9, shoeC: 1 } },
     { do: 'photo', at: [-2.6, -268.2], h: -2.6, look: { skin: 6, hair: 'waves', head: 'bucket', headC: 5, top: 'hoodie', topC: 4, bottomC: 9 } }],
   dc: [

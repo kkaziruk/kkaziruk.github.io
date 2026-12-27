@@ -55,7 +55,7 @@ export function makeSound(Ctx = () => new AudioContext()) {
       else if (on === 'hall') { hiss(0, .03, .07 * v, 'bandpass', 1900 * r, 900, 1.2, .001); tone(96, 0, .06, .05, 'sine', 60); hiss(.11, .10, .012, 'bandpass', 1500, 800, 1, .02); hiss(.21, .12, .006, 'bandpass', 1300, 700, 1, .02); }
       else { hiss(0, .07, .070 * v, 'lowpass', 820 * r, 240, .8, .003); tone(84 * r, 0, .06, .05, 'sine', 50); } },
     thunder(near) { hiss(.5 + near * 1.6, 5.5, .95 - near * .4, 'lowpass', 420, 60, .5, .25); hiss(1.1 + near * 1.6, 4, .7, 'lowpass', 160, 45, .8, .5); },
-    creak(k) { tone(190 + Math.random() * 30, 0, .22, .018 * k, 'sawtooth', 240); tone(410, .02, .16, .007 * k, 'triangle', 350); }, boot(k) { hiss(0, .07, Math.min(.22, .03 * k), 'lowpass', 620, 190, .8, .002); tone(130, 0, .09, Math.min(.16, .02 * k), 'sine', 70); },
+    brush() { hiss(0, .30, .035, 'bandpass', 2600, 1500, .5, .09); hiss(.02, .24, .018, 'lowpass', 700, 420, .6, .08); }, creak(k) { tone(190 + Math.random() * 30, 0, .22, .018 * k, 'sawtooth', 240); tone(410, .02, .16, .007 * k, 'triangle', 350); }, boot(k) { hiss(0, .07, Math.min(.22, .03 * k), 'lowpass', 620, 190, .8, .002); tone(130, 0, .09, Math.min(.16, .02 * k), 'sine', 70); },
     knock(v = 1) { tone(230, 0, .08, .24 * v, 'triangle', 95); hiss(0, .03, .16 * v, 'bandpass', 2300, 1400, 1.2, .002); },
     paper() { hiss(0, .22, .16, 'bandpass', 2600, 4200, .8, .03); hiss(.16, .2, .10, 'bandpass', 3600, 1900, .9, .04); },
     click() { hiss(0, .03, .2, 'bandpass', 1900, 1200, 2, .001); tone(160, .02, .05, .1, 'triangle', 90); },
