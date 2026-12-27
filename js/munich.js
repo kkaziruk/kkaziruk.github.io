@@ -10,7 +10,7 @@ const PI = Math.PI, cl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), mix =
 const DOOR = [11, -12], BEHIND = [12.4, -12], SEAT = [4.2, -22.75], SEATH = 0, TABLE = [4.2, -22];
 const GLASS = [4.25, -58.3], TR = { z0: -59.2, z1: -56.4, mine: [-5.5, 5.5], hers: [6.3, 17.3], dx: [0, 11.8] }, RIDE = 17;
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
-const ESC = { z0: -68, z1: -82, rise: 7, mine: -2.4, hers: 4.6, w: 1.1, flat: 1.2, v: .8 }, GATE = [12, -104];
+const CHAIR = [4.95, -21.24, -2.89], ESC = { z0: -68, z1: -82, rise: 7, mine: -2.4, hers: 4.6, w: 1.1, flat: 1.2, v: .8 }, GATE = [12, -104];
 const escH = z => ESC.rise * cl((-z + ESC.z0 - ESC.flat) / (ESC.z0 - ESC.z1 - 2 * ESC.flat)); // floor height on either escalator
 
 export function munich(Z, { sound, cam, lite, calm } = {}) {
@@ -39,7 +39,7 @@ export function munich(Z, { sound, cam, lite, calm } = {}) {
 
   // ---- her
   const p = person(LOOK), R = p.root, { arms, chest } = p.bones; G.add(R); R.position.set(BEHIND[0], 0, BEHIND[1]); R.rotation.y = -PI / 2;
-  let st = 0, clock = 0, ph = 0, spd = 0, hug = 0, open = 0, talk = 0, tS = 0, wav = 0, hand = 0, gaze = 0, ride = null, rideT = 0, inCab = 0, rode = false, eu = 0, turned = 0, gone = false, seen = 0;
+  let st = 0, clock = 0, ph = 0, spd = 0, hug = 0, open = 0, talk = 0, tS = 0, wav = 0, hand = 0, gaze = 0, ride = null, rideT = 0, inCab = 0, rode = false, eu = 0, turned = 0, gone = false, seen = 0, met = false, absent = false, sat = 0, wasHere = null;
   const walk = (tx, tz, v, dt, stopAt = .06) => { const dx = tx - R.position.x, dz = tz - R.position.z, d = Math.hypot(dx, dz); if (d <= stopAt + .03) { spd = ease(spd, 0, 10, dt); return true; } const s = Math.min(v, Math.max(.35, (d - stopAt) * 2.2)); spd = ease(spd, s, 5, dt); const m = Math.min(d - stopAt, spd * dt); R.position.x += dx / d * m; R.position.z += dz / d * m; R.rotation.y = turnTo(R.rotation.y, Math.atan2(dx, dz), 9, dt); ph += spd * dt * 2.35; return false; };
   const face = (x, z, dt, k = 6) => { R.rotation.y = turnTo(R.rotation.y, Math.atan2(x - R.position.x, z - R.position.z), k, dt); };
   const headTo = (me, k) => { let a = Math.atan2(me.x - R.position.x, me.z - R.position.z) - R.rotation.y; a = Math.atan2(Math.sin(a), Math.cos(a)); const dy = (me.y ?? 0) - R.position.y; p.head.rotation.y = mix(p.head.rotation.y, cl(a, -1.25, 1.25), k); p.head.rotation.x = mix(p.head.rotation.x, cl(-dy * .12, -.3, .3), k); chest.rotation.y += cl(a, -.5, .5) * .35 * k; };
@@ -48,13 +48,13 @@ export function munich(Z, { sound, cam, lite, calm } = {}) {
 
   const riding_ = () => ride !== null, lift_ = me => Math.abs(me.x - ESC.mine) < .7 && me.z < ESC.z0 + .3 && me.z > ESC.z1 - .2;
   function tick(dt, me) {
-    dt = Math.min(dt, .05); clock += dt; const t = clock, dx = me.x - R.position.x, dz = me.z - R.position.z, d = Math.hypot(dx, dz); let lift = 0, sitting = false, wantOpen = 0, wantWave = 0, wantHand = 0, wantGaze = 0, gest = 0;
+    dt = Math.min(dt, .05); clock += dt; const here = api.here === 'mama'; sat = ease(sat, here ? 1 : 0, 3.2, dt); if (here && wasHere !== here) sat = Math.max(sat, .02); wasHere = here; const t = clock, dx = me.x - R.position.x, dz = me.z - R.position.z, d = Math.hypot(dx, dz); let lift = 0, sitting = false, wantOpen = 0, wantWave = 0, wantHand = 0, wantGaze = 0, gest = 0;
     // forgiving: wherever she is in the story, if the visitor is already in the cabin she is in hers
-    if (st < 6 && inMine(me)) toCabin();
-    if (st === 0) { spd = 0; if (Math.hypot(me.x - DOOR[0], me.z - DOOR[1]) < (calm ? 9 : 11)) { frostK = ease(frostK, 1, 2.2, dt); if (frostK > .8) st = 1; } }
+    if (st < 6 && inMine(me)) { absent = !met; toCabin(); if (absent) R.visible = false; } // if you ran straight past her, she isn't in the next cabin either
+    if (st === 0) { spd = 0; if (Math.hypot(me.x - DOOR[0], me.z - DOOR[1]) < (calm ? 11 : 14)) { frostK = ease(frostK, 1, 2.2, dt); if (frostK > .55) st = 1; } }
     else if (st === 1) { // through the door, a few quick steps, then all the way in
-      frostK = ease(frostK, R.position.x < 9.5 ? 0 : 1, 2.5, dt); const v = calm ? 1.3 : d > 6 ? 1.35 : d > 1.6 ? 2.9 : 1.2; const near = walk(me.x, me.z, v, dt, .44); wantOpen = ss(3.4, 1.2, d); wantGaze = 1;
-      if (near || d < .62) { hug += dt; face(me.x, me.z, dt); } if (hug > 5 || (hug > 1.2 && d > 2.6)) st = 2;
+      frostK = ease(frostK, R.position.x < 9.5 ? 0 : 1, 2.5, dt); const v = calm ? 1.3 : d > 1.6 ? Math.max(d > 6 && (me.v ?? 0) < 1 ? 1.35 : 2.9, Math.min(6.4, (me.v ?? 0) + 1.3)) : 1.2; /* she isn't going to let you walk past */ const ahead = d > 1.6 ? Math.min(.7, d * .12) : 0, near = walk(me.x + (me.vx ?? 0) * ahead, me.z + (me.vz ?? 0) * ahead, v, dt, .44); wantOpen = ss(3.4, 1.2, d); wantGaze = 1;
+      if (near || d < ((me.v ?? 0) > 1 ? 1.7 : .75)) { met = true; hug += dt; if (hug < 1.6) { const k = Math.exp(-dt * 16); me.vx = (me.vx ?? 0) * k; me.vz = (me.vz ?? 0) * k; } face(me.x, me.z, dt); } if (hug > 5 || (hug > 1.2 && d > 2.6)) st = 2;
     } else if (st === 2) { wantOpen = 0; wantGaze = ss(2, 4, d) * .0 + .6; if (walk(SEAT[0], SEAT[1], 1.15, dt, .08)) { st = 3; tS = 0; } }
     else if (st === 3) { // at the table: small gestures while the visitor is near; she keeps her eyes on them
       sitting = true; tS += dt; R.rotation.y = turnTo(R.rotation.y, SEATH, 6, dt); const by = Math.hypot(me.x - TABLE[0], me.z - TABLE[1]); if (by < 3.2) talk += dt; gest = by < 3.2 ? 1 : 0; wantGaze = 1;
@@ -82,14 +82,14 @@ export function munich(Z, { sound, cam, lite, calm } = {}) {
     if (st >= 8) R.position.y = st === 8 ? escH(R.position.z) : ESC.rise; else R.position.y = 0;
     // the pose: walk cycle first, then what she is doing laid over it
     open = ease(open, wantOpen, 5, dt); wav = ease(wav, wantWave, 5, dt); hand = ease(hand, wantHand, 3, dt); gaze = ease(gaze, wantGaze, 4, dt);
-    if (!gone) { p.animate(t, ph, sitting ? 0 : spd / 1.25);
+    if (!gone) { p.animate(t, ph, sitting ? 0 : Math.min(1.5, spd / 1.25));
       if (sitting) { p.sit(); R.position.y = .46; const g = gest * (calm ? .5 : 1), a = Math.sin(t * 1.7) * .5 + .5, b = Math.sin(t * 1.1 + 1) * .5 + .5; arms[1].lo.rotation.x = -.95 - .55 * a * g; arms[1].up.rotation.x = -.42 - .22 * a * g; arms[0].lo.rotation.x = -.95 - .3 * b * g; chest.rotation.x = .06 + .04 * Math.sin(t * .6) * g; p.head.rotation.z = Math.sin(t * .8) * .06 * g; }
       else if (st === 4 && tS < .7) { R.position.y = .46 * (1 - ss(0, .7, tS)); }
       if (open > .01) for (let i = 0; i < 2; i++) { const q = i ? 1 : -1, { up, lo } = arms[i]; up.rotation.x = mix(up.rotation.x, -1.25 + .25 * ss(0, 1.5, hug), open); up.rotation.z = mix(up.rotation.z, q * mix(.75, .28, ss(0, 1.2, hug)), open); lo.rotation.x = mix(lo.rotation.x, -.35 - .5 * ss(0, 1.2, hug), open); chest.rotation.x += .05 * open; }
       if (hand > .01) { const { up, lo } = arms[1]; up.rotation.x = mix(up.rotation.x, -1.45, hand); up.rotation.z = mix(up.rotation.z, .2, hand); lo.rotation.x = mix(lo.rotation.x, -.75, hand); }
       p.wave(wav, calm ? t * .5 : t * .75); if (gaze > .01) headTo(me, gaze); }
     if (hug > 0 && st === 1 && (me.v ?? 0) < .4) { me.h = turnTo(me.h, Math.atan2(R.position.x - me.x, R.position.z - me.z), 5, dt); p.head.rotation.z = mix(p.head.rotation.z, .22, open); }
-    if (rode && st > 6 && me.z > -48) { st = 0; hug = talk = tS = eu = turned = rideT = inCab = farK = 0; nearK = 1; rode = gone = false; R.visible = true; R.position.set(BEHIND[0], 0, BEHIND[1]); R.rotation.y = -PI / 2; } // walked all the way back: it can happen again
+    if (rode && st > 6 && me.z > -48) { st = 0; hug = talk = tS = eu = turned = rideT = inCab = farK = 0; nearK = 1; rode = gone = false; met = absent = false; R.visible = true; R.position.set(BEHIND[0], 0, BEHIND[1]); R.rotation.y = -PI / 2; } // walked all the way back: it can happen again
     api.look = riding_() ? { yaw: -PI / 2, k: 1.8 } : st === 8 && eu < .97 && lift_(me) ? { yaw: -.72 * ss(.04, .22, eu), k: 1.6 } : null;
     // things that move
     for (const l of frost) l.position.z = DOOR[1] + l.userData.q * (.45 + .86 * frostK);
@@ -98,8 +98,8 @@ export function munich(Z, { sound, cam, lite, calm } = {}) {
       if (!calm) { const sw = Math.sin(t * 2.3) * .012 * v / 16 + (ss(0, .1, ride) * ss(.3, .12, ride) - ss(.72, .86, ride) * ss(1, .9, ride)) * .03; chest.rotation.z += sw; R.rotation.z = sw * .5; } } else R.rotation.z = 0;
     roll = (roll + ESC.v / PITCH * dt * (calm ? .7 : 1)) % NS; layStep();
     if (Math.abs(me.x - ESC.mine) < ESC.w / 2 + .1 && me.z < ESC.z0 + .3 && me.z > ESC.z1 - .2) lift = ESC.v * (calm ? .7 : 1) * (st === 7 && !lateFor(dt) ? .3 : 1);
-    api.ride = ride; api.lift = lift; api.stage = st; api.swayZ = riding && !calm ? R.rotation.z : 0;
+    api.say = !absent && ride !== null && ride > .40 ? 'Mama, in the next cabin.' : null; api.ride = ride; api.lift = lift; api.stage = st; api.swayZ = riding && !calm ? R.rotation.z : 0;
   }
-  let late = 0; const lateFor = dt => (late += dt) > 14; const api = { seat() { if (st < 3) { st = 3; tS = 0; hug = 0; R.position.set(SEAT[0], 0, SEAT[1]); R.rotation.y = SEATH; } }, get goal() { return ride !== null && ride > .30 ? GLASS : null; }, tick, G, ride: null, lift: 0, look: null, pose(m, me) { const d = Math.hypot(me.x - R.position.x, me.z - R.position.z); if (st !== 1 || open < .02 || d > 2.2) return; const k = open * ss(2.2, .8, d); for (let i = 0; i < 2; i++) { const q = i ? 1 : -1, { up, lo } = m.bones.arms[i]; up.rotation.x = mix(up.rotation.x, i ? -1.0 : -1.3, k); up.rotation.z = mix(up.rotation.z, q * mix(.6, .20, ss(0, 1.2, hug)), k); lo.rotation.x = mix(lo.rotation.x, -.55 - .4 * ss(0, 1.2, hug), k); } m.head.rotation.z = mix(m.head.rotation.z, .22, k * ss(0, .6, hug)); }, stage: 0, swayZ: 0, her: R, escH, lock(me) { if (inMine(me) || Math.abs(me.x) < 1 && me.z < -56 && me.z > -59.7) { if (!rode) me.z = Math.max(me.z, -58.62); else me.z = Math.min(me.z, -57.0); } if (api.ride !== null) { me.x = cl(me.x, TR.mine[0] + .35, TR.mine[1] - .35); me.z = cl(me.z, TR.z0 + .35, TR.z1 - .35); } return me; } };
+  let late = 0; const lateFor = dt => (late += dt) > 14; const api = { here: null, say: null, seat() { met = true; if (st < 3) { st = 3; tS = 0; hug = 0; R.position.set(SEAT[0], 0, SEAT[1]); R.rotation.y = SEATH; } }, get goal() { return ride !== null && ride > .30 ? GLASS : null; }, tick, G, ride: null, lift: 0, look: null, pose(m, me) { if (sat > .02) { const r = m.root, k = ss(0, .75, sat), e = ss(.5, 1, k); m.sat = true; r.position.set(mix(me.x, CHAIR[0], k), mix(me.y, .47, k), mix(me.z, CHAIR[1], k)); r.rotation.y = me.h + Math.atan2(Math.sin(CHAIR[2] - me.h), Math.cos(CHAIR[2] - me.h)) * k; if (k > .5) { m.sit(); const { arms, chest } = m.bones, t = clock; chest.rotation.x = .07; arms[0].up.rotation.x = -.46; arms[0].lo.rotation.x = -.98 - .08 * Math.sin(t * .9) * e; arms[1].up.rotation.x = -.46; arms[1].lo.rotation.x = -.98; m.head.rotation.y = mix(m.head.rotation.y, .20, e); } return; } if (m.sat) { m.sat = false; m.stand(); } const d = Math.hypot(me.x - R.position.x, me.z - R.position.z); if (st !== 1 || open < .02 || d > 2.2) return; const k = open * ss(2.2, .8, d); for (let i = 0; i < 2; i++) { const q = i ? 1 : -1, { up, lo } = m.bones.arms[i]; up.rotation.x = mix(up.rotation.x, i ? -1.0 : -1.3, k); up.rotation.z = mix(up.rotation.z, q * mix(.6, .20, ss(0, 1.2, hug)), k); lo.rotation.x = mix(lo.rotation.x, -.55 - .4 * ss(0, 1.2, hug), k); } m.head.rotation.z = mix(m.head.rotation.z, .22, k * ss(0, .6, hug)); }, stage: 0, swayZ: 0, her: R, escH, lock(me) { if (inMine(me) || Math.abs(me.x) < 1 && me.z < -56 && me.z > -59.7) { if (!rode) me.z = Math.max(me.z, -58.62); else me.z = Math.min(me.z, -57.0); } if (api.ride !== null) { me.x = cl(me.x, TR.mine[0] + .35, TR.mine[1] - .35); me.z = cl(me.z, TR.z0 + .35, TR.z1 - .35); } return me; } };
   if (location.hash === '#mama') api.seat(); return api;
 }
