@@ -11,6 +11,7 @@ export const LIGHT = { // each place has its own hour of the day
   mumbai: { sun: [-.80, .20, -.56], sunC: [1.55, .62, .22], amb: [.030, .030, .058], shadeC: [.86, .88, 1.22], hzA: [.62, .30, .26], hzB: [.15, .13, .31], hzS: [1.10, .50, .20], fog: .0021, fog0: 45, sky: 'world/sky-dusk.webp', bloom: .12, exp: 1.16 },
   dome: { sun: [-.56, .50, .60], sunC: [2.10, 1.60, 1.02], amb: [.036, .046, .058], shadeC: [.78, .98, 1.18], hzA: [.80, .82, .76], hzB: [.34, .54, .78], hzS: [1., .86, .62], fog: .0024, fog0: 50, sky: 'world/sky-fall.webp', bloom: .05, exp: 1.08 },
   panama: { sun: [.70, .46, .52], sunC: [1.92, 1.46, .98], amb: [.044, .052, .062], shadeC: [.86, .96, 1.14], hzA: [.78, .77, .74], hzB: [.40, .57, .76], hzS: [1.05, .84, .60], fog: .0012, fog0: 70, sky: 'world/sky-bay.webp', bloom: .05, exp: 1.06 },
+  cape: { sun: [.60, .42, .58], sunC: [2.0, 1.48, .94], amb: [.040, .050, .064], shadeC: [.80, .96, 1.18], hzA: [.74, .77, .78], hzB: [.32, .54, .78], hzS: [1.04, .82, .60], fog: .0010, fog0: 90, sky: 'world/sky-cape.webp', bloom: .05, exp: 1.06 },
   guna: { sun: [.42, .72, .40], sunC: [2.15, 1.86, 1.42], amb: [.05, .07, .08], shadeC: [.78, 1.04, 1.16], hzA: [.72, .86, .88], hzB: [.24, .56, .82], hzS: [1., .95, .82], fog: .0013, fog0: 70, sky: 'world/sky-sea.webp', bloom: .04, exp: 1.0 },
 };
 const envs = {};
@@ -128,11 +129,11 @@ async function common() { // the flower and the four painted tree crowns, used i
 const half = T.DataUtils.toHalfFloat;
 const MOVES = /^(man_|ctile)/, ROOM = { lo: [-22, -18, -68], hi: [4, 8, -42] };
 const NOCAST = ['room', 'lamp', 'earth', 'glass', 'far', 'trees'];
-let oneMap = null; // every place takes turns with the same shadow map
+let sharedNow = null, oneMap = null; // every place takes turns with the same shadow map
 export class Zone { // one part of the walk
   constructor(S, name, o = {}) { this.name = name; this.S = S; this.o = o; this.g = new T.Group(); this.g.visible = false; S.add(this.g); this.cast = new T.Scene(); this.lods = []; this.E = env(name); this.L = LIGHT[name]; this.c = new T.Vector3(1e9, 0, 0); }
   async load(tick) {
-    const base = `world/${this.name}/`, m = this.meta = await (await fetch(base + 'zone.json')).json(), D = {}, J = [['ground', m.ground], ['place', m.place], ['flowers', m.flowers], ['blossom', m.blossom], ['trees', m.trees], ...Object.entries(m.mesh), ...Object.entries(m.shared ?? {}).map(([k, v]) => ['_' + k, v])].filter(q => q[1]); shared ??= common(); const sh = await shared, rest = this.rest = rests(this.o.gentle ? 4 : 30);
+    const base = `world/${this.name}/`, m = this.meta = await (await fetch(base + 'zone.json')).json(), D = {}, J = [['ground', m.ground], ['place', m.place], ['flowers', m.flowers], ['blossom', m.blossom], ['trees', m.trees], ...Object.entries(m.mesh), ...Object.entries(m.shared ?? {}).map(([k, v]) => ['_' + k, v])].filter(q => q[1]); shared ??= common(); const sh = sharedNow = await shared, rest = this.rest = rests(this.o.gentle ? 4 : 30);
     await Promise.all(J.map(async ([k, v]) => { D[k] = await unpack(`${base}${k}.png`, v, () => tick?.(1 / J.length), rest); }));
     const breathe = this.o.gentle ? () => new Promise(r => setTimeout(r, 12)) : () => 0;
     await breathe(); await this.ground(m.ground, D.ground); await breathe(); this.sky(); for (const k in m.mesh) { await this.single(k, m.mesh[k], D[k]); await breathe(); }
@@ -193,6 +194,11 @@ export class Zone { // one part of the walk
     if (!force && Math.hypot(x - this.c.x, z - this.c.z) < 6) return false; this.c.set(Math.round(x / 2) * 2, y, Math.round(z / 2) * 2); const c = this.sc; c.position.copy(this.c).addScaledVector(this.E.sun.value, 70); c.lookAt(this.c); c.updateMatrixWorld(); R.setRenderTarget(this.rt); R.clear(); R.render(this.cast, c); R.setRenderTarget(null); this.E.sv.value.multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse); return true; }
   // hand everything to the graphics card a little at a time, so that nothing is seen for the first time all at once
   pictures() { const w = new Set(); this.g.traverse(o => { for (const u of Object.values(o.material?.uniforms ?? {})) if (u.value?.ready) w.add(u.value.ready); }); return Promise.all(w); }
+  letGo() { // left behind for good: hand the memory back, but not the shapes other places still use
+    const keep = new Set(); for (const o of [sharedNow?.flower, sharedNow?.card, sharedNow?.card2, ...(sharedNow?.bases ?? []), ...(sharedNow?.thinner ?? []), ...(sharedNow?.sparse ?? [])]) if (o) { for (const a of Object.values(o.attributes)) keep.add(a); keep.add(o.index); }
+    const done = new Set(), drop = g => { if (!g || done.has(g)) return; done.add(g); if (keep.has(g.index)) g.setIndex(null); for (const [k, a] of Object.entries(g.attributes)) if (keep.has(a)) g.deleteAttribute(k); g.dispose(); };
+    for (const s of [this.g, this.cast]) s.traverse(o => drop(o.geometry)); for (const m of Object.values(this.maps)) m.value?.isTexture && m.value.dispose(); this.dome.material.uniforms.t.value.dispose();
+    this.S.remove(this.g); this.g.clear(); this.cast.clear(); this.lods = []; this.blades = []; this.gone = true; }
   async warm(R, cam, samples) {
     const frame = () => new Promise(r => requestAnimationFrame(r)), W = new T.Scene(), was = R.getRenderTarget(), seen = new Set(), rtA = new T.WebGLRenderTarget(16, 16, { type: T.HalfFloatType, samples }), rtB = new T.WebGLRenderTarget(16, 16, { depthBuffer: true }); rtA.depthTexture = new T.DepthTexture(16, 16, T.UnsignedIntType); rtB.depthTexture = new T.DepthTexture(16, 16, T.UnsignedIntType);
     const texs = new Set(); await this.pictures(); this.g.traverse(o => { for (const u of Object.values(o.material?.uniforms ?? {})) if (u.value?.isTexture && u.value.image && !u.value.isRenderTargetTexture && !u.value.isDepthTexture) texs.add(u.value); });
