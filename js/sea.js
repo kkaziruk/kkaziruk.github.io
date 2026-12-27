@@ -1,7 +1,7 @@
 // The sea: one sheet that travels with you, ripples from the same sums everywhere, and the lamps that lie down on it at night.
 import * as T from '../lib/three.module.min.js';
 import { U, HAZE, SHADE } from './world.js';
-const WAVES = `float h2(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); } float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h2(i), h2(i + vec2(1., 0.)), f.x), mix(h2(i + vec2(0., 1.)), h2(i + vec2(1., 1.)), f.x), f.y); }
+const WAVES = `float h2(vec2 p){ uvec2 q = uvec2(ivec2(floor(p + .5))); uint n = q.x * 1597334677u ^ q.y * 3812015801u; n = (n ^ (n >> 16u)) * 2654435769u; return float(n >> 8u) / 16777216.; } float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h2(i), h2(i + vec2(1., 0.)), f.x), mix(h2(i + vec2(0., 1.)), h2(i + vec2(1., 1.)), f.x), f.y); }
   float wv(vec2 p, float t){ mat2 r = mat2(.8, .6, -.6, .8); float a = 0.; p *= .42; a += vn(p + vec2(t * .35, t * .2)) * .55; p = r * p * 2.1; a += vn(p - vec2(t * .5, -t * .3)) * .28; p = r * p * 2.2; a += vn(p + vec2(t * .8, t * .5)) * .15; p = r * p * 2.3; a += vn(p - vec2(t * 1.1, t * .7)) * .08; return a; }`;
 export function sea(Z, o) { // o: level, deep, shallow, foam, clear (how far down you can see)
   const gh = { value: Z.maps.gh.value }; if (o.decks) { // a jetty is not the sea bed: read past it
