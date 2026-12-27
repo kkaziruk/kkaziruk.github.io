@@ -50,6 +50,7 @@ export function makeSound(Ctx = () => new AudioContext()) {
     step(wet) { hiss(0, wet ? .14 : .09, wet ? .055 : .075, wet ? 'bandpass' : 'lowpass', wet ? 1700 : 640, wet ? 3200 : 220, .8); tone(74, 0, .07, .05, 'sine', 48); },
     thunder(near) { hiss(.5 + near * 1.6, 5.5, .95 - near * .4, 'lowpass', 420, 60, .5, .25); hiss(1.1 + near * 1.6, 4, .7, 'lowpass', 160, 45, .8, .5); },
     knock(v = 1) { tone(230, 0, .08, .24 * v, 'triangle', 95); hiss(0, .03, .16 * v, 'bandpass', 2300, 1400, 1.2, .002); },
+    paper() { hiss(0, .22, .16, 'bandpass', 2600, 4200, .8, .03); hiss(.16, .2, .10, 'bandpass', 3600, 1900, .9, .04); },
     click() { hiss(0, .03, .2, 'bandpass', 1900, 1200, 2, .001); tone(160, .02, .05, .1, 'triangle', 90); },
     tick() { hiss(0, .016, .1, 'bandpass', 2600, 1700, 3, .001); }, dead() { [950, 1400, 1800].forEach((f, i) => tone(f, i * .33, .3, .05)); },
     coin() { tone(1760, .05, .25, .05, 'triangle'); hiss(0, .05, .08, 'bandpass', 5200, 3000, 4, .001); [523, 659, 784, 1047].forEach((f, i) => tone(f, .4 + i * .075, .09, .035, 'square')); }, bell() { for (const [f, v, d] of [[2093, .10, 1.8], [5650, .035, .8], [4186, .03, 1.2]]) tone(f, 0, d, v); }, type() { for (let i = 0; i < 6; i++) { hiss(i * .13 + Math.random() * .04, .03, .16, 'bandpass', 2700, 1500, 2, .001); } tone(1900, .95, .5, .04); }, win() { [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, .25 + i * .1, .9, .06, 'triangle')); },
