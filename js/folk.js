@@ -1,0 +1,62 @@
+// A few strangers, each with something to do. They look up when you come close.
+import * as T from '../lib/three.module.min.js';
+import { dynMat } from './world.js';
+import { Kit, box, person } from './person.js';
+const cyl = (a, b, h, n = 18) => new T.CylinderGeometry(a, b, h, n), cl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), mix = (a, b, t) => a + (b - a) * t, turn = (u, v, k) => u + Math.atan2(Math.sin(v - u), Math.cos(v - u)) * k;
+const look = o => ({ skin: 4, body: 'medium', height: 'mid', hair: 'fade', hairC: 0, head: 'none', headC: 1, face: 'none', glasses: 'none', top: 'jacket', topC: 4, bottom: 'trousers', bottomC: 9, shoeC: 8, extra: 'none', extraC: 1, emblem: 'none', ...o });
+let disc = null; const shadow = () => { disc ??= new T.ShaderMaterial({ transparent: true, depthWrite: false, vertexShader: 'varying vec2 u; void main(){ u = uv * 2. - 1.; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }', fragmentShader: 'varying vec2 u; void main(){ gl_FragColor = vec4(vec3(.05, .05, .09), .42 * pow(max(1. - length(u), 0.), 1.3)); }' }); const m = new T.Mesh(new T.PlaneGeometry(1.15, .95).rotateX(-Math.PI / 2), disc); m.renderOrder = 1; return m; };
+const PROP = {
+  read(p) { const k = new Kit(), a = dynMat('#7c2f38'), b = dynMat('#f3ead2'); for (const s of [-1, 1]) k.at(box(.13, .012, .19), a, s * .064, 0, 0, 0, 0, s * .16).at(box(.12, .016, .175), b, s * .061, .013, 0, 0, 0, s * .16); const g = k.build(); g.position.set(0, .06, .33); g.rotation.x = .75; p.bones.chest.add(g); },
+  photo(p) { const k = new Kit(), a = dynMat('#23252b', { gloss: .5 }), b = dynMat('#b9bcc2', { gloss: .8 }); k.at(box(.15, .09, .055), a).at(box(.05, .025, .04), a, 0, .055, 0).at(cyl(.034, .038, .07, 18), b, 0, 0, .06, Math.PI / 2); const g = k.build(); g.position.set(0, .185, .265); p.head.add(g); },
+  shovel(p) { const k = new Kit(), a = dynMat('#9a6a3f'), b = dynMat('#3f6ea0', { gloss: .5 }); k.at(cyl(.015, .015, 1.15, 10), a).at(cyl(.014, .014, .15, 8), a, 0, .58, 0, 0, 0, Math.PI / 2).at(box(.40, .32, .02), b, 0, -.70, .03, -.22); const g = k.build(); g.position.set(0, .06, .36); g.rotation.x = -.92; p.bones.chest.add(g); return g; },
+  paint(p, G, o) { const k = new Kit(), a = dynMat('#8f9298', { gloss: .7 }), b = dynMat(o.paint ?? '#8396ad'), w = dynMat('#a5764a'); k.at(cyl(.012, .012, .34, 8), w, 0, -.40, 0).at(cyl(.036, .036, .24, 18), b, 0, -.60, .02, 0, 0, Math.PI / 2); p.bones.arms[0].lo.add(k.build()); const t = new Kit(); t.at(cyl(.12, .11, .24, 22), a, 0, .12, 0).at(cyl(.112, .112, .01, 22), b, 0, .236, 0).at(box(1.7, .012, 1.0), dynMat('#e3dccb'), .35, .012, .05, 0, .12, 0); const g = t.build(); g.position.set(o.at[0] + .55, o.y, o.at[1] + .25); G.add(g); },
+};
+export function folk(Z, L, o) {
+  const G = new T.Group(), all = (o.lite ? L.slice(0, 2) : L).map((q, i) => {
+    const p = person(look(q.look)), s = shadow(), h = q.h ?? 0, sit = q.do === 'read' || q.do === 'sit', y = q.y ?? Z.height(...q.at) + (q.dy ?? 0); q.y = y; G.add(p.root, s); PROP[q.do]?.(p, G, q); p.root.position.set(q.at[0], y, q.at[1]); p.root.rotation.y = h; s.position.set(q.at[0], (sit ? y - (q.drop ?? .46) : y) + .03, q.at[1]); if (sit && q.drop === 0) s.visible = false;
+    return { q, p, s, h, sit, t: i * 7.3, ph: 0, k: 0, v: 0, d: 1, met: 0, wave: 0, u: q.to ? .5 : 0 }; }); Z.g.add(G);
+  return { G, tick(dt, me, near) { for (const a of all) {
+    const { q, p } = a, r = p.root, dx = me.x - r.position.x, dz = me.z - r.position.z, D = Math.hypot(dx, dz), on = D < 70; r.visible = on; if (!a.sit || q.drop !== 0) a.s.visible = on; if (!on) continue; a.t += dt; const B = p.bones, t = a.t, see = D < 4.2 && Math.abs(me.y - q.y) < 2.5 ? 1 : 0; a.k = mix(a.k, see, 1 - Math.exp(-dt * 3.5));
+    if (see && !a.met && (a.v > 0 || !a.sit)) { a.met = 1; a.wave = 1.9; } if (D > 16) a.met = 0; a.wave = Math.max(0, a.wave - dt);
+    if (q.to) { // there and back, stopping rather than running into you
+      const X = q.to[0] - q.at[0], W = q.to[1] - q.at[1], len = Math.hypot(X, W), h = Math.atan2(X * a.d, W * a.d), ahead = D < 1.7 && Math.sin(h) * dx + Math.cos(h) * dz > 0; a.v = mix(a.v, ahead ? 0 : q.v ?? 1.35, 1 - Math.exp(-dt * 3)); a.u += a.v * a.d * dt / len; if (a.u > 1 || a.u < 0) { a.u = cl(a.u); a.d = -a.d; } r.position.set(q.at[0] + X * a.u, 0, q.at[1] + W * a.u); q.y = r.position.y = Z.height(r.position.x, r.position.z); r.rotation.y = turn(r.rotation.y, h, 1 - Math.exp(-dt * 5)); a.s.position.set(r.position.x, q.y + .03, r.position.z); a.ph += a.v * dt * 2.35; p.animate(t, a.ph, Math.min(1.7, a.v / (q.v > 2 ? 2 : 1.35))); }
+    else p.animate(t, 0, 0);
+    if (a.sit) { p.sit(); r.position.y = q.y; } const face = Math.atan2(Math.sin(Math.atan2(dx, dz) - r.rotation.y), Math.cos(Math.atan2(dx, dz) - r.rotation.y)), [R, S] = B.arms;
+    if (q.do === 'read') { for (const [i, w] of [R, S].entries()) { w.up.rotation.set(-.62, 0, (i ? 1 : -1) * .04); w.lo.rotation.x = -1.12; } B.chest.rotation.x = .10; p.head.rotation.x = .34 * (1 - a.k); p.head.rotation.y *= .3; }
+    if (q.do === 'sit') { p.head.rotation.y = (q.toward ?? 0) * (.55 + .2 * Math.sin(t * .6)) * (1 - a.k); p.head.rotation.x = .05 + .05 * Math.sin(t * 2.1) * (Math.sin(t * .37) > .1 ? 1 : 0); B.chest.rotation.x = .12; }
+    if (q.do === 'photo') { const l = .5 + .5 * Math.sin(t * .5); for (const [i, w] of [R, S].entries()) { w.up.rotation.set(-1.60 - .22 * l, 0, (i ? 1 : -1) * .02); w.lo.rotation.x = -1.46; w.lo.rotation.z = (i ? -1 : 1) * .30; } p.head.rotation.set(-.20 - .22 * l, .15 * Math.sin(t * .31), 0); B.chest.rotation.x = -.06; r.rotation.y = a.h + .25 * Math.sin(t * .23); }
+    if (q.do === 'shovel') { const c = (t * .42) % 1, push = c < .5 ? Math.sin(c * 2 * Math.PI * .5) : 1 - cl((c - .5) * 2.4), lift = c > .5 ? Math.sin(cl((c - .5) * 2) * Math.PI) : 0; B.chest.rotation.set(.30 + .16 * push - .20 * lift, .5 * lift, 0); for (const [i, w] of [R, S].entries()) { w.up.rotation.set(-.72 - .2 * push - .15 * lift, 0, (i ? 1 : -1) * .02); w.lo.rotation.x = (i ? -1.0 : -.42) - .2 * lift; w.lo.rotation.z = (i ? -1 : 1) * .62; } B.legs[0].thigh.rotation.x = -.28; B.legs[1].thigh.rotation.x = .24; B.legs[0].shin.rotation.x = .25; p.head.rotation.x = .12 * (1 - a.k); }
+    if (q.do === 'paint') { const s = Math.sin(t * 1.9); R.up.rotation.set(-1.95 - .42 * s, 0, -.12); R.lo.rotation.x = -.62 + .34 * s; p.head.rotation.set(-.16 - .10 * s, 0, 0); B.chest.rotation.y = .10 * s; }
+    if (a.k > .01 && Math.abs(face) < 2.1 && q.do !== 'photo') p.head.rotation.y = mix(p.head.rotation.y, cl(face, -1.15, 1.15), a.k); // a look, and a wave if they have a hand free
+    if (a.wave > 0 && !['photo', 'shovel', 'paint', 'read'].includes(q.do)) p.wave(Math.sin(cl(a.wave / 1.9) * Math.PI) ** .6, t); else B.arms[1].lo.rotation.z = q.do === 'photo' ? -.30 : q.do === 'shovel' ? -.62 : 0;
+    if (near && D < .62 && D > .01 && Math.abs(me.y - q.y) < 1.2) { const n = (.62 - D) / D; me.x += dx * n; me.z += dz * n; } } } }; }
+// who is where: [x, z], which way they face, what they are doing
+const PI = Math.PI;
+export const FOLK = {
+  ny: [
+    { do: 'shovel', at: [-4.9, -25.4], h: 1.1, look: { skin: 3, body: 'broad', head: 'beanie', headC: 1, face: 'full', top: 'jacket', topC: 6, bottomC: 9, shoeC: 8 } },
+    { at: [-.95, -128], to: [-.95, -163], look: { skin: 6, hair: 'long', hairC: 2, head: 'beanie', headC: 7, top: 'jacket', topC: 2, extra: 'scarf', extraC: 0, bottomC: 9 } },
+    { do: 'photo', at: [1.35, -138.6], h: 1.9, look: { skin: 5, hair: 'curls', glasses: 'round', top: 'jacket', topC: 8, extra: 'scarf', extraC: 5 } },
+    { at: [3.15, -54.75], h: .25, look: { skin: 4, body: 'broad', hair: 'fade', head: 'cap', headC: 9, face: 'full', top: 'jacket', topC: 9, extra: 'scarf', extraC: 1, bottomC: 8 } }],
+  sf: [
+    { do: 'paint', at: [9.1, -339.2], h: PI, look: { skin: 2, hair: 'locs', top: 'tee', topC: 7, bottom: 'trousers', bottomC: 4, shoeC: 8 }, paint: '#d9b978' },
+    { at: [.95, -178], to: [.95, -227], v: 3.1, look: { skin: 7, body: 'slim', hair: 'pony', hairC: 3, top: 'tee', topC: 5, bottom: 'shorts', bottomC: 9, shoeC: 1 } },
+    { do: 'photo', at: [2.6, -268.2], h: 2.6, look: { skin: 6, hair: 'waves', head: 'bucket', headC: 5, top: 'hoodie', topC: 4, bottomC: 9 } }],
+  dc: [
+    { do: 'read', at: [-47.1, -3.96], y: .47, h: .119, look: { skin: 1, hair: 'braids', glasses: 'round', top: 'dress', topC: 0, bottom: 'trousers', bottomC: 9, shoeC: 7 } },
+    { do: 'photo', at: [-66.6, 2.5], h: 2.5, look: { skin: 6, hair: 'bob', top: 'jacket', topC: 5, bottom: 'skirt', bottomC: 7, shoeC: 7 } },
+    { do: 'sit', at: [-18.55, -103.4], y: 1.92, drop: 0, h: PI / 2, toward: -1, look: { skin: 3, hair: 'fade', face: 'short', top: 'hoodie', topC: 6, bottomC: 9, shoeC: 7 } },
+    { do: 'sit', at: [-18.55, -102.5], y: 1.92, drop: 0, h: PI / 2, toward: 1, look: { skin: 7, hair: 'long', hairC: 4, top: 'print', topC: 2, bottomC: 4, shoeC: 7 } }],
+  cape: [
+    { do: 'photo', at: [2.6, -23.5], h: -2.6, look: { skin: 7, hair: 'waves', hairC: 3, head: 'straw', top: 'tee', topC: 4, bottom: 'shorts', bottomC: 8, shoeC: 7 } },
+    { at: [2.2, -58], to: [2.2, -96], look: { skin: 3, hair: 'puffs', top: 'print', topC: 5, bottom: 'skirt', bottomC: 1, shoeC: 7 } },
+    { do: 'paint', at: [-4.75, -79.5], dy: .87, h: -PI / 2, look: { skin: 2, body: 'broad', hair: 'fade', head: 'cap', headC: 1, face: 'short', top: 'tee', topC: 7, bottom: 'trousers', bottomC: 9, shoeC: 8 }, paint: '#e0a02a' }],
+  panama: [
+    { do: 'read', at: [-4.52, -30.6], y: .47, h: PI / 2, look: { skin: 3, body: 'broad', hair: 'fade', hairC: 6, face: 'tache', glasses: 'round', top: 'print', topC: 5, bottomC: 7, shoeC: 8 } },
+    { at: [-1.1, -34], to: [-1.1, -78], look: { skin: 4, hair: 'long', hairC: 1, top: 'tee', topC: 1, bottom: 'skirt', bottomC: 7, shoeC: 8 } },
+    { do: 'photo', at: [20, -101.8], h: PI / 2, look: { skin: 5, hair: 'fade', head: 'straw', top: 'print', topC: 4, bottom: 'shorts', bottomC: 8, shoeC: 7 } }],
+  dome: [
+    { do: 'read', at: [-10.2, -53.17], y: 1.73, h: -.08, look: { skin: 8, hair: 'bob', hairC: 3, top: 'hoodie', topC: 6, bottomC: 4, shoeC: 7 } },
+    { at: [1.0, -50], to: [1.0, -66], look: { skin: 6, hair: 'curls', hairC: 1, top: 'hoodie', topC: 9, bottomC: 4, shoeC: 7, extra: 'pack', extraC: 3 } },
+    { do: 'photo', at: [-3.6, -62], h: 2.9, look: { skin: 3, hair: 'bun', glasses: 'round', top: 'jacket', topC: 2, bottomC: 9, shoeC: 8 } }],
+};
