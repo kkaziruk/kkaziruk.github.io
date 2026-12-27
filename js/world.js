@@ -10,7 +10,7 @@ export const LIGHT = { // each place has its own hour of the day
   joburg: { sun: [.50, .60, .62], sunC: [2.02, 1.56, 1.], amb: [.034, .046, .058], shadeC: [.74, 1.02, 1.2], hzA: [.70, .77, .73], hzB: [.30, .52, .72], hzS: [1., .88, .68], fog: .0040, fog0: 30, sky: 'world/sky.webp', bloom: .03, exp: 1.12 },
   mumbai: { sun: [-.80, .20, -.56], sunC: [1.55, .62, .22], amb: [.030, .030, .058], shadeC: [.86, .88, 1.22], hzA: [.62, .30, .26], hzB: [.15, .13, .31], hzS: [1.10, .50, .20], fog: .0021, fog0: 45, sky: 'world/sky-dusk.webp', bloom: .12, exp: 1.16 },
   dome: { sun: [-.56, .50, .60], sunC: [2.10, 1.60, 1.02], amb: [.036, .046, .058], shadeC: [.78, .98, 1.18], hzA: [.80, .82, .76], hzB: [.34, .54, .78], hzS: [1., .86, .62], fog: .0024, fog0: 50, sky: 'world/sky-fall.webp', bloom: .05, exp: 1.08 },
-  panama: { sun: [.70, .46, .52], sunC: [1.92, 1.46, .98], amb: [.044, .052, .062], shadeC: [.86, .96, 1.14], hzA: [.78, .77, .74], hzB: [.40, .57, .76], hzS: [1.05, .84, .60], fog: .0012, fog0: 70, sky: 'world/sky-bay.webp', bloom: .05, exp: 1.06 },
+  panama: { sun: [.70, .74, .52], sunC: [1.92, 1.50, 1.04], floor: .34, amb: [.105, .118, .138], shadeC: [.86, .96, 1.14], hzA: [.78, .77, .74], hzB: [.40, .57, .76], hzS: [1.05, .84, .60], fog: .0017, fog0: 70, sky: 'world/sky-bay.webp', bloom: .05, exp: 1.06 },
   home: { sun: [-.70, .52, .34], sunC: [2.1, 1.58, 1.0], amb: [.050, .046, .042], shadeC: [1.02, 1., .95], hzA: [.78, .80, .74], hzB: [.34, .55, .74], hzS: [1., .88, .68], fog: 0, fog0: 90, sky: 'world/sky.webp', bloom: .06, exp: 1.12 },
   cape: { sun: [.60, .42, .58], sunC: [2.0, 1.48, .94], amb: [.040, .050, .064], shadeC: [.80, .96, 1.18], hzA: [.74, .77, .78], hzB: [.32, .54, .78], hzS: [1.04, .82, .60], fog: .0010, fog0: 90, sky: 'world/sky-cape.webp', bloom: .05, exp: 1.06 },
   guna: { sun: [.42, .72, .40], sunC: [2.15, 1.86, 1.42], amb: [.05, .07, .08], shadeC: [.78, 1.04, 1.16], hzA: [.72, .86, .88], hzB: [.24, .56, .82], hzS: [1., .95, .82], fog: .0013, fog0: 70, sky: 'world/sky-sea.webp', bloom: .04, exp: 1.0 },
@@ -63,7 +63,7 @@ const VS = `uniform vec3 lo, sp, icam, ilo, isp; uniform vec4 uvr, me; uniform f
     vW = p; gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.); }`;
 const GREENERY = ['leafy', 'flowers', 'trees'];
 function material(E, name, m, inst = 0, im) {
-  const t = m.tex, a = m.uvlo ?? [0, 0], b = m.uvhi ?? [0, 0], d = { INST: inst, SWAY: ['leafy', 'flowers'].includes(name) ? 1 : 0, PUSH: name === 'leafy' ? 1 : 0, TEX: t ? 1 : 0, LAMP: name === 'lamp' ? 1 : 0, GOLD: name === 'gold' ? 1 : 0, THIN: GREENERY.includes(name) ? 1 : 0 };
+  const t = m.tex, a = m.uvlo ?? [0, 0], b = m.uvhi ?? [0, 0], d = { INST: inst, SWAY: ['leafy', 'flowers'].includes(name) ? 1 : 0, PUSH: name === 'leafy' ? 1 : 0, TEX: t ? 1 : 0, LAMP: name === 'lamp' ? 1 : 0, GOLD: name === 'gold' ? 1 : 0, FAR: name === 'far' ? 1 : 0, THIN: GREENERY.includes(name) ? 1 : 0 };
   const u = { ...E, ink: { value: INK[name] ?? 1 }, lo: { value: V3(m.lo) }, sp: { value: V3(m.hi).sub(V3(m.lo)) }, cr: { value: m.cr }, lr: { value: m.lr }, smax: { value: (im ?? m).smax ?? 1 }, ilo: { value: V3(im?.lo ?? [0, 0, 0]) }, isp: { value: im ? V3(im.hi).sub(V3(im.lo)) : V3([0, 0, 0]) }, icr: { value: im?.cr ?? 1 }, ilr: { value: im?.lr ?? 1 }, uvr: { value: new T.Vector4(a[0], a[1], b[0] - a[0], b[1] - a[1]) }, gloss: { value: GLOSS[name] ?? 0 }, bump: { value: BUMP[name] ?? 0 }, map: { value: t ? tex(`world/${t}.webp`, true) : null }, nor: { value: t ? tex(`world/${t}_n.webp`) : null }, wetk: { value: ['earth', 'stone', 'brick'].includes(name) ? 1 : 0 } };
   if (name === 'glass') return new T.ShaderMaterial({ defines: d, uniforms: u, side: T.DoubleSide, transparent: true, depthWrite: false, blending: T.CustomBlending, blendSrc: T.SrcAlphaFactor, blendDst: T.OneMinusSrcAlphaFactor, blendSrcAlpha: T.ZeroFactor, blendDstAlpha: T.OneFactor, vertexShader: VS, // old panes: a little sky, a little waver
     fragmentShader: `varying vec3 vW, vN; ${HAZE} void main(){ vec3 V = normalize(cameraPosition - vW), N = normalize(vN); if (dot(N, V) < 0.) N = -N; vec3 r = reflect(-V, N); r.y += .05 * sin(vW.x * 5. + vW.y * 3.) ; float f = pow(1. - max(dot(N, V), 0.), 3.), s = smoothstep(.0, .06, sin((vW.x + vW.z) * 2.2 + vW.y * 2.6) - .82) * .13; vec3 k = mix(hzA * 1.12, hzB * 1.1, clamp(r.y * 1.6 + .2, 0., 1.)); gl_FragColor = vec4(k * 1.05, clamp(.10 + .62 * f + s, 0., .8)); }` });
@@ -71,7 +71,8 @@ function material(E, name, m, inst = 0, im) {
       void main(){ vec3 V = normalize(cameraPosition - vW), N = normalize(vN), c = vC, L = vL; float I = ink;
         #if THIN
           if (dot(N, V) < 0.) N = -N;
-          if (vU.x > 240.) { vec2 q = vec2(mod(vU.x - 18., 3.) - 1.99, vU.y); float x = abs(q.x), w = .80 * sqrt(max(1. - q.y * q.y, 0.)) * (1. - .38 * q.y); if (x > w) discard; c *= .80 + .30 * smoothstep(.0, .5, x) + .12 * q.y; } // a papery bract
+          if (vU.x > 18. && distance(cameraPosition, vW) < 1.5 + 1.5 * fract(floor(vU.x / 3.) * .618)) discard; // nothing hangs in front of the eye
+          if (vU.x > 240.) { vec2 q = vec2(mod(vU.x - 18., 3.) - 1.99, vU.y); float x = abs(q.x), w = .80 * sqrt(max(1. - q.y * q.y, 0.)) * (1. - .38 * q.y); if (x > w) discard; c *= .80 + .30 * smoothstep(.0, .5, x) + .12 * q.y; L = max(L, vec3(.34, .25, .24)); } // a papery bract: thin enough that the light comes through
           else if (vU.x > 160.) { vec2 q = vec2(mod(vU.x - 18., 3.) - 1.99, vU.y); float id = floor((vU.x - 18.) / 3.), x = abs(q.x), s = (q.y + 1.) * .5, n = fract((q.y - x * .75) * 5.5 + id * .37), far = .3 + smoothstep(.25, .7, fwidth(q.y) * 5.5); if (x > .12 + .80 * sqrt(max(1. - s, 0.)) * smoothstep(-.05, .25, s) || (x > .05 && n > .52 + far)) discard; c *= .72 + .5 * x + .25 * n; } // a spray of needles
           else if (vU.x > 18.) { vec2 q = vec2(mod(vU.x - 18., 3.) - 1.99, vU.y); float id = floor((vU.x - 18.) / 3.), r = length(q), an = atan(q.y, q.x) + id; float lobe = .74 + .13 * sin(an * 5.) + .1 * sin(an * 9. + id * 2.) + .06 * sin(an * 17. + id); if (r > lobe) discard; c *= .86 + .3 * smoothstep(.0, .8, q.y * .5 + .5 - r * .3); }
           else if (vU.x > 8.) { // a petal, drawn: lobed outline, dark throat, fine veins, pale rim
@@ -81,6 +82,13 @@ function material(E, name, m, inst = 0, im) {
             float a = abs(vU.x - 4.5) * 2., y = vU.y * 8. - a * 1.1, q = abs(fract(y) - .5), w = fwidth(y), k = 1. - smoothstep(.05, .5, w), wa = fwidth(a); c *= mix(1., .86 + .28 * step(.5, fract(y)), k * .45); c = mix(c, c * 1.75 + .015, k * max(smoothstep(.075 + wa, .035, a), smoothstep(.055 + w, .02, q) * .55 * (1. - a * .5))); c *= 1. - .3 * k * smoothstep(.06, .1, a) * smoothstep(.22, .1, a); c = mix(c, c * 1.5 + .01, smoothstep(.9, .95, a) * (1. - smoothstep(.1, .4, wa)) * .7); }
         #else
           { float n = sin(vW.x * 23. + sin(vW.y * 17.)) * sin(vW.z * 19. + sin(vW.x * 11.)) * .5 + .5; float e = smoothstep(.3 + .35 * n, .5 + .35 * n, vE); c = mix(c, c * 1.5 + .03, e * .8); } // worn, lit edges
+        #endif
+        float glz = 0.;
+        #if FAR
+          if (vU.x > 1999.) { // towers across the water: floors, glass and shadow lines, drawn
+            float k = floor((vU.x - 2000.) / 200.), u = mod(vU.x, 200.), y = vU.y / 3.4, b = u / (k < .5 ? 4.2 : k < 1.5 ? 2.6 : 1.5), wy = fwidth(y) * .8 + .001, wb = fwidth(b) * .8 + .001, fy = fract(y), fb = fract(b);
+            float lo_ = k < .5 ? .30 : k < 1.5 ? .34 : .10, hi_ = k < 1.5 ? .86 : .97, m = smoothstep(lo_ - wy, lo_ + wy, fy) * (1. - smoothstep(hi_ - wy, hi_ + wy, fy)), e = k < .5 ? .07 : k < 1.5 ? .26 : .06, n = smoothstep(e - wb, e + wb, fb) * (1. - smoothstep(1. - e - wb, 1. - e + wb, fb));
+            glz = mix(m, hi_ - lo_, smoothstep(.25, .7, wy)) * mix(n, 1. - 2. * e, smoothstep(.25, .7, wb)); float h = fract(sin(dot(floor(vec2(b, y)), vec2(12.98, 78.23))) * 437.5); glz *= .82 + .18 * h; c *= 1. - .16 * smoothstep(.12, .0, fy) * (1. - smoothstep(.2, .5, wy)); }
         #endif
         vec3 n2 = N;
         #if TEX
@@ -102,6 +110,9 @@ function material(E, name, m, inst = 0, im) {
         if (wetk * wet > 0. && N.y > .6) { vec3 r = reflect(-V, normalize(mix(n2, N, .75))); float pud = smoothstep(.42, .62, sin(vW.x * .9 + sin(vW.z * .7) * 1.4) * sin(vW.z * .8 + sin(vW.x * .6)) * .5 + .5); col = mix(col, hazeCol(r) * .95, wet * wetk * (.05 + .75 * pow(1. - max(dot(N, V), 0.), 3.)) * (.35 + .65 * pud)); }
         #if GOLD
           { vec2 pu = vU * vec2(2.9, 2.6), pc = floor(pu), pf = abs(fract(pu) - .5) * 2., pw = fwidth(pu) * 2. + .001; float hh = fract(sin(dot(mod(pc, 61.), vec2(12.9, 78.2))) * 437.5), h3 = fract(hh * 91.7), seam = max(smoothstep(.93 - pw.x, .98, pf.x), smoothstep(.92 - pw.y, .98, pf.y)) * (1. - smoothstep(.3, 1.2, max(pw.x, pw.y))); vec3 tl = normalize(cross(N, vec3(0., 1., .01))); vec3 r = reflect(-V, normalize(mix(N, n2, .35) + (tl * (hh - .5) + cross(tl, N) * (h3 - .5)) * .10)); c *= 1. - .34 * seam; c *= .86 + .28 * hh; vec3 s = mix(vec3(.16, .15, .08), mix(hzA * 1.15, hzB * .62, smoothstep(.0, .6, r.y)), smoothstep(-.14, .06, r.y)); s += sunC * (pow(max(dot(r, sun), 0.), 9.) * .75 + pow(max(dot(r, sun), 0.), 90.) * 3.4) * sh; vec3 g = vec3(1., .54, .085) * (.62 + 1.2 * dot(c, vec3(.33))) * mix(.40, 1.12, smoothstep(-.35, .75, nl) * mix(.55, 1., sh)); col = c * vec3(1., .80, .8) * (L * .34 + D * .20) + g * s * .95 * (1. - .25 * seam); }
+        #endif
+        #if FAR
+          if (glz > 0.) { vec3 r = reflect(-V, N); vec3 g = mix(hzA * .55, hzB * .62, smoothstep(-.1, .55, r.y + .18 * sin(vW.y * .06 + vW.x * .05))) * mix(vec3(1.), normalize(c + .001) * 1.7, .35) * (.62 + .38 * max(nl, 0.)); g += sunC * pow(max(dot(r, sun), 0.), 24.) * .8; col = mix(col, g, glz * .86); }
         #endif
         #if LAMP
           col = c * 2.6;
@@ -131,6 +142,7 @@ const half = T.DataUtils.toHalfFloat;
 const MOVES = /^(man_|ctile)/, ROOM = { lo: [-22, -18, -68], hi: [4, 8, -42] };
 const NOCAST = ['room', 'lamp', 'earth', 'glass', 'far', 'trees'];
 let sharedNow = null, oneMap = null; // every place takes turns with the same shadow map
+const BL = {}, blades = N => { if (BL[N]) return BL[N]; const a = BL[N] = new Float32Array(N * 4); let s = 77 + N; for (let i = 0; i < N * 4; i++) a[i] = (s = s * 16807 % 2147483647) / 2147483647; return a; }; // the same scatter of grass serves every place
 export class Zone { // one part of the walk
   constructor(S, name, o = {}) { this.name = name; this.S = S; this.o = o; this.g = new T.Group(); this.g.visible = false; S.add(this.g); this.cast = new T.Scene(); this.lods = []; this.E = env(name); this.L = LIGHT[name]; this.c = new T.Vector3(1e9, 0, 0); }
   async load(tick) {
@@ -178,7 +190,7 @@ export class Zone { // one part of the walk
     const p = new Uint16Array(n * 3); for (let j = 0; j < n * 3; j++) p[j] = (pf[j] - lo[j % 3]) / (hi[j % 3] - lo[j % 3]) * 65535; const M = material(this.E, 'flowers', { ...B, lo, hi, smax: B.smax * k }, 1), c = V3(lo).add(V3(hi)).multiplyScalar(.5), r = c.distanceTo(V3(hi)) + .3, sl = (A, w) => A.subarray(s * w, (s + n) * w), I = [['ip', p, 3], ['iq', qq, 4], ['ic', sl(D.c, 4), 4], ['il', sl(D.l, 4), 4], ['iw', sl(D.w, 1), 1]].map(([q, a, w]) => [q, new T.InstancedBufferAttribute(a, w, true)]), thin = this.o.lite ? .55 : 1;
     const near = this.inst('flowers', M, sh.flower, I, n * thin | 0, c, r), mid = this.inst('flowers', M, sh.card, I, n * thin | 0, c, r), far = this.inst('flowers', M, sh.card2, I, n * .42 * thin | 0, c, r); this.shadowTwin(far); this.lods.push({ c, r: r * .6, v: [near, mid, far], d: this.o.lite ? [2, 12, 500] : [2.5, 24, 500] }); }
   lawn() { // grass is only ever drawn round the visitor, and reads what it stands on from the ground map
-    const mk = (S, N, wide, near) => { const g = new T.InstancedBufferGeometry(); g.setAttribute('gp', new T.BufferAttribute(new Float32Array([-1, 0, 0, 1, 0, 0, -.8, .6, 0, .8, .6, 0, 0, 1, 0]), 3)); g.setIndex([0, 1, 3, 0, 3, 2, 2, 3, 4]); const a = new Float32Array(N * 4); let s = 77 + N; const r = () => (s = s * 16807 % 2147483647) / 2147483647; for (let i = 0; i < N * 4; i++) a[i] = r(); g.setAttribute('ir', new T.InstancedBufferAttribute(a, 4)); g.instanceCount = N;
+    const mk = (S, N, wide, near) => { const g = new T.InstancedBufferGeometry(); g.setAttribute('gp', new T.BufferAttribute(new Float32Array([-1, 0, 0, 1, 0, 0, -.8, .6, 0, .8, .6, 0, 0, 1, 0]), 3)); g.setIndex([0, 1, 3, 0, 3, 2, 2, 3, 4]); const a = blades(N); g.setAttribute('ir', new T.InstancedBufferAttribute(a, 4)); g.instanceCount = N;
       const M = new T.ShaderMaterial({ side: T.DoubleSide, uniforms: { ...this.E, ...this.maps, S: { value: S }, wide: { value: wide }, C: { value: new T.Vector2() }, inner: { value: near } }, vertexShader: `attribute vec3 gp; attribute vec4 ir; uniform sampler2D gh, ga, gt, gl; uniform vec4 gx, me; uniform vec2 gc, C; uniform float S, wide, inner, time, gr; varying vec3 vC, vL, vW, vN; varying float vS;
         void main(){ vec2 w = ir.xy * S; w += floor((C - w) / S + .5) * S; float d = distance(w, C); vec2 u = (vec2(w.x, -w.y) - gx.xy + gr * .5) / gx.zw; vec4 a = texture2D(ga, u); float tall = a.y, k = (1. - smoothstep(S * .36, S * .49, d)) * smoothstep(inner * .30, inner * .46, d + ir.z * inner * .1); vS = 1.; vN = vec3(0., 1., 0.);
           if (ir.w > a.x * 1.15 || k < .02 || u.x < 0. || u.y < 0. || u.x > 1. || u.y > 1.) { gl_Position = vec4(2., 2., 2., 1.); return; }
@@ -203,9 +215,10 @@ export class Zone { // one part of the walk
   async warm(R, cam, samples) {
     const frame = () => new Promise(r => requestAnimationFrame(r)), W = new T.Scene(), was = R.getRenderTarget(), seen = new Set(), rtA = new T.WebGLRenderTarget(16, 16, { type: T.HalfFloatType, samples }), rtB = new T.WebGLRenderTarget(16, 16, { depthBuffer: true }); rtA.depthTexture = new T.DepthTexture(16, 16, T.UnsignedIntType); rtB.depthTexture = new T.DepthTexture(16, 16, T.UnsignedIntType);
     const texs = new Set(); await this.pictures(); this.g.traverse(o => { for (const u of Object.values(o.material?.uniforms ?? {})) if (u.value?.isTexture && u.value.image && !u.value.isRenderTargetTexture && !u.value.isDepthTexture) texs.add(u.value); });
-    try { await R.compileAsync(this.g, cam, this.S); await frame(); await R.compileAsync(this.cast, cam, this.cast); } catch (e) { console.warn(e); }
+    const ahead = (o, rt, s) => { R.setRenderTarget(rt); const p = R.compileAsync(o, cam, s); R.setRenderTarget(was); return p; }, some = this.o.gentle ? [10, 7e5] : [26, 1.6e6]; // compiled for the kind of picture they will be drawn into, or they get compiled again
+    try { await ahead(this.g, rtA, this.S); await frame(); await ahead(this.cast, rtB, this.cast); } catch (e) { console.warn(e); }
     for (const t of texs) { try { await t.image.decode?.(); } catch { } await frame(); R.initTexture(t); }
-    for (const [from, rt] of [[this.g, rtA], [this.cast, rtB]]) { const L = []; from.traverse(o => { if (o.isMesh) L.push(o); }); let i = 0; while (i < L.length) { let bytes = 0, n = 0; W.clear(); while (i < L.length && n < 26 && bytes < 1.6e6) { const o = L[i++], g = o.geometry; for (const a of [...Object.values(g.attributes), g.index]) if (a && !seen.has(a)) { seen.add(a); bytes += a.array.byteLength; } const p = new T.Mesh(g, o.material); p.frustumCulled = false; W.add(p); n++; } await frame(); R.setRenderTarget(rt); R.render(W, cam); R.setRenderTarget(was); } }
+    for (const [from, rt] of [[this.g, rtA], [this.cast, rtB]]) { const L = []; from.traverse(o => { if (o.isMesh) L.push(o); }); let i = 0; while (i < L.length) { let bytes = 0, n = 0; W.clear(); while (i < L.length && n < some[0] && bytes < some[1]) { const o = L[i++], g = o.geometry; for (const a of [...Object.values(g.attributes), g.index]) if (a && !seen.has(a)) { seen.add(a); bytes += a.array.byteLength; } const p = new T.Mesh(g, o.material); p.frustumCulled = false; W.add(p); n++; } await frame(); R.setRenderTarget(rt); R.render(W, cam); R.setRenderTarget(was); } }
     W.clear(); rtA.dispose(); rtB.dispose(); this.warmed = true; }
   drop() { this.S.remove(this.g); this.g.traverse(o => { o.geometry?.dispose(); o.material?.dispose?.(); }); this.rt = null; this.loaded = false; }
 }
