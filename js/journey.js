@@ -12,6 +12,7 @@ import { mirror, petals } from './mall.js';
 import { garden } from './garden.js';
 import { quad } from './quad.js';
 import { socks } from './socks.js';
+import { suitcase } from './window.js';
 import { snow } from './snow.js';
 import { brush } from './brush.js';
 import { shake } from './shake.js';
@@ -25,7 +26,7 @@ const cl = (v, a, b) => Math.max(a, Math.min(b, v)), ss = (a, b, x) => { const t
 const ARCH = [1, -115.8], inArch = me => me.z < -109 && me.z > -121 && Math.abs(me.x - 1) < 3;
 export const CHAIN = {
   joburg: { title: 'Johannesburg', flocks: { hadeda: [[1.6, 0, -10.6], [-16, 0, -39], [17, 0, -33], [-13, 0, -65]] }, smoke: [['fire', .1, 30], ['pot', .1, 12]], motes: 1, near: me => inArch(me) ? .5 : 1,
-    next: me => Math.hypot(me.x + 13, me.z + 17) < 11 ? { zone: 'home', soon: 1 } : me.z < -22 && (me.z < -115.8 && Math.abs(me.x - 1) < 3 ? { zone: 'mumbai' } : { zone: 'mumbai', soon: 1 }), gloom: me => .92 * ss(-86, -109, me.z), rain: me => ss(-96, -106, me.z) * (inArch(me) ? .15 : 1), wet: me => ss(-94, -108, me.z), air: me => ({ city: .15, night: 0 }), live: [-1e9, 1e9], dress(Z, o) { Z.scene = garden(Z, o); } },
+    next: me => Math.hypot(me.x + 13, me.z + 17) < 11 ? { zone: 'home', soon: 1 } : me.z < -22 && (me.z < -115.8 && Math.abs(me.x - 1) < 3 ? { zone: 'mumbai' } : { zone: 'mumbai', soon: 1 }), gloom: me => .92 * ss(-86, -109, me.z), rain: me => ss(-96, -106, me.z) * (inArch(me) ? .15 : 1), wet: me => ss(-94, -108, me.z), air: me => ({ city: .15, night: 0 }), live: [-1e9, 1e9], dress(Z, o) { Z.scene = garden(Z, o); Z.live = suitcase(Z); } },
   mumbai: { title: 'Mumbai', flocks: { pigeon: [[2, 0, -224], [-9, 0, -246], [7, 0, -205], [-4, 0, -186]] }, smoke: [['tea', .3, 10]], motes: .5, near: me => inArch(me) ? .5 : 1 - .18 * (me.wide ?? 0), pitch: me => -.10 + .10 * (me.wide ?? 0),
     next: me => me.z > -113.5 && me.z < -100 ? { zone: 'joburg', back: 1 } : me.z < -282.6 ? { trip: 'guna' } : me.z < -128 ? { zone: 'guna', soon: 1 } : null, gloom: me => .75 * ss(-128, -118, me.z), rain: me => .8 * ss(-134, -120, me.z) * (inArch(me) ? .15 : 1), wet: () => 1, air: me => ({ city: .7, sea: ss(-122, -140, me.z) }),
     dress(Z, o) { Z.water = sea(Z, { level: -2.7, decks: [[-5.6, -.4, 256.8, 300]], deep: [.035, .040, .070], shallow: [.10, .085, .10], foam: .25, chop: .9 }); const s = Z.meta.spots; Z.far = lights(Z, s.far, { level: -2.7, size: 1.1, wide: 1.5 }); Z.near = lights(Z, s.lamps.filter(p => p[1] > 5), { level: -2.7, size: 1.4, wide: 1.2 }); const p = moored(Z), w = waiting(Z, o.sound); Z.scene = perch(Z, o); Z.live = (dt, me) => { p(dt); w(dt, me); }; } },
@@ -50,7 +51,7 @@ const FAR = [47.9, -111.3, -2.214]; // at the short jetty on the second island: 
 function moored(Z) { const p = Z.meta.spots.plane?.[0]; if (!p) return () => { }; const l = { value: new T.Vector4(.5, .5, .5, 1) }; Z.lightAt(p[0], p[2], l.value); const a = { mumbai: [.34, .30, .42], dome: [.46, .52, .54], panama: [.52, .52, .52], cape: [.50, .54, .58], ny: [.30, .32, .44] }[Z.name] ?? [.5, .62, .66]; l.value.set(...a, 1); const s = Z.plane = seaplane(l), lev = Z.water.material.uniforms.lev.value; s.root.position.set(p[0], lev + s.WATER, p[2]); s.root.rotation.y = Z.name === 'mumbai' ? .12 : .165; Z.g.add(s.root); let t = 0; return dt => { t += dt; s.root.position.y = lev + s.WATER + Math.sin(t * .9) * .05; s.root.rotation.z = Math.sin(t * .7) * .02; s.spin(dt, 0); }; }
 let night = null; export async function warmNight(R, cam, S) { night ??= nightSky(); await R.compileAsync(night, cam, S); }
 // the hours in between: stars, a moon, and cloud going by underneath
-function nightSky() { const u = { time: U.time, dawn: { value: 0 }, ahead: { value: new T.Vector3(0, 0, -1) } }, m = new T.Mesh(new T.SphereGeometry(900, 48, 32), new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, uniforms: u, vertexShader: 'varying vec3 d; void main(){ d = position; gl_Position = projectionMatrix * viewMatrix * vec4(position + cameraPosition, 1.); }', fragmentShader: `varying vec3 d; uniform float time, dawn; uniform vec3 ahead;
+export function nightSky() { const u = { time: U.time, dawn: { value: 0 }, ahead: { value: new T.Vector3(0, 0, -1) } }, m = new T.Mesh(new T.SphereGeometry(900, 48, 32), new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, uniforms: u, vertexShader: 'varying vec3 d; void main(){ d = position; gl_Position = projectionMatrix * viewMatrix * vec4(position + cameraPosition, 1.); }', fragmentShader: `varying vec3 d; uniform float time, dawn; uniform vec3 ahead;
   float h1(vec3 p){ p = fract(p * vec3(.1031, .1030, .0973)); p += dot(p, p.yzx + 33.33); return fract((p.x + p.y) * p.z); } float h2(vec2 p){ return h1(vec3(p, 7.)); }
   float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h2(i), h2(i + vec2(1., 0.)), f.x), mix(h2(i + vec2(0., 1.)), h2(i + 1.), f.x), f.y); }
   float fb(vec2 p){ float a = .5, r = 0.; for (int i = 0; i < 5; i++) { r += a * vn(p); p = p * 2.03 + 11.7; a *= .5; } return r; }
