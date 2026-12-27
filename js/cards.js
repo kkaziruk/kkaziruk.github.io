@@ -7,7 +7,7 @@ const cyl = (a, b, h, n = 24) => new T.CylinderGeometry(a, b, h, n);
 export const CARDS = [['joburg', 'Johannesburg'], ['mumbai', 'Mumbai'], ['guna', 'Guna Yala'], ['panama', 'Panama City'], ['cape', 'Cape Town'], ['ny', 'New York'], ['sf', 'San Francisco'], ['dc', 'Washington, DC'], ['dome', 'Notre Dame']];
 // where each stand is, and which way it faces
 export const STANDS = { joburg: [3.0, 1.9, -.55], mumbai: [-6.3, -139, .75], guna: [2.2, -30, -.7], panama: [2.7, -13, -.8], cape: [3.2, -13.5, -.9], ny: [3.2, -12.2, -.75], sf: [-3.2, -300, .8], dc: [-60, 3.4, -2.4], dome: [2.0, -15, -.9] };
-export const LAND = { joburg: [0, 6], mumbai: [1, -126], ny: [0, -3], dome: [0, -6], sf: [0, -286] };
+export const LAND = { joburg: [0, 6], mumbai: [1, -126], ny: [0, -3], dome: [0, -6], sf: [0, -286], dc: [-73, .6, -1.57] };
 const W = .335, H = .235, GX = .365, GY = .275; let sheet = null;
 const front = () => { if (!sheet) { sheet = new T.TextureLoader().load('img/w/cards.webp'); sheet.colorSpace = T.SRGBColorSpace; sheet.anisotropy = 8; } return sheet; };
 function card(i, light) { const g = new T.PlaneGeometry(W, H, 6, 5), m = new T.Mesh(g, new T.ShaderMaterial({ side: T.DoubleSide, uniforms: { t: { value: front() }, i: { value: i }, hot: { value: 0 }, dl: light, time: U.time, mist: U.mist, sun: { value: 1 } }, vertexShader: 'varying vec2 u; varying vec3 w; uniform float time, i, hot; void main(){ u = uv; vec3 p = position; float k = (.5 - uv.y); p.z += k * k * .012 + k * (.010 * sin(time * 1.7 + i * 2.1) + .006 * sin(time * 3.3 + i)) * (1. - hot) + hot * .035; vec4 q = modelMatrix * vec4(p, 1.); w = q.xyz; gl_Position = projectionMatrix * viewMatrix * q; }',
