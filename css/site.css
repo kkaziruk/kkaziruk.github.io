@@ -96,3 +96,8 @@ a{color:inherit;text-underline-offset:.22em;text-decoration-thickness:1px}
 #plain .l{display:flex;flex-wrap:wrap;align-items:center;gap:6px 24px;margin:16px 0 0!important}#plain .l a,#plain .l button{color:#fff;line-height:44px;text-decoration:underline;text-underline-offset:.24em;text-decoration-thickness:1px}#plain .l .main{text-decoration:none;background:#f2c14e;color:#1b2322;border-radius:4px;padding:0 20px}#plain .l .main:hover{background:#ffd56e}
 #plain footer{padding-block:clamp(40px,6vw,76px) calc(48px + var(--b))}#plain footer p{font-size:clamp(20px,2vw,27px);margin:0}
 @media(max-width:860px){#plain section>.in{grid-template-columns:minmax(0,1fr)}#plain article,#plain .lead,#plain .guna article,#plain .guna article:not(.lead){grid-column:auto;display:block}#plain .lead h3{margin-top:16px}#plain .top{min-height:74vh}}
+
+/* looking through the coin viewer: two round windows */
+body::before { content: ''; position: fixed; inset: 0; z-index: 1; pointer-events: none; opacity: 0; transition: opacity .5s; background: #06070a; --r: min(33vh, 27vw); --x: 62%; --y: 47%; -webkit-mask: radial-gradient(circle var(--r) at calc(var(--x) - var(--r) * .72) var(--y), transparent 96%, #000 100%), radial-gradient(circle var(--r) at calc(var(--x) + var(--r) * .72) var(--y), transparent 96%, #000 100%); -webkit-mask-composite: source-in; mask: radial-gradient(circle var(--r) at calc(var(--x) - var(--r) * .72) var(--y), transparent 96%, #000 100%) intersect, radial-gradient(circle var(--r) at calc(var(--x) + var(--r) * .72) var(--y), transparent 96%, #000 100%); }
+body.eyes::before { opacity: 1; }
+@media (max-width: 700px) { body::before { --r: 30vw; --x: 50%; --y: 31%; } }
