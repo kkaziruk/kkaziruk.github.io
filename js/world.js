@@ -73,7 +73,7 @@ const VS = `uniform vec3 lo, sp, icam, ilo, isp; uniform vec4 uvr, me; uniform f
     vW = p; gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.); }`;
 const GREENERY = ['leafy', 'flowers', 'trees'];
 function material(E, name, m, inst = 0, im) { const row = E === envs.sf && ['wood', 'plaster', 'trim', 'prop', 'slate', 'stone'].includes(name) && !inst;
-  const t = m.tex, a = m.uvlo ?? [0, 0], b = m.uvhi ?? [0, 0], d = { INST: inst, SWAY: ['leafy', 'flowers'].includes(name) ? 1 : 0, PUSH: name === 'leafy' ? 1 : 0, TEX: t ? 1 : 0, LAMP: name === 'lamp' ? 1 : 0, GOLD: name === 'gold' ? 1 : 0, FAR: name === 'far' ? 1 : 0, THIN: GREENERY.includes(name) ? 1 : 0, ROW: row ? name === 'stone' ? 2 : 1 : 0 };
+  const t = m.tex, a = m.uvlo ?? [0, 0], b = m.uvhi ?? [0, 0], d = { INST: inst, SWAY: ['leafy', 'flowers'].includes(name) ? 1 : 0, PUSH: name === 'leafy' ? 1 : 0, TEX: t ? 1 : 0, LAMP: name === 'lamp' ? 1 : 0, GOLD: name === 'gold' ? 1 : 0, FAR: name === 'far' ? 1 : 0, DRIFT: name === 'far' && E === envs.cape ? 1 : 0, THIN: GREENERY.includes(name) ? 1 : 0, ROW: row ? name === 'stone' ? 2 : 1 : 0 };
   const u = { ...E, row: U.row, ink: { value: INK[name] ?? 1 }, lo: { value: V3(m.lo) }, sp: { value: V3(m.hi).sub(V3(m.lo)) }, cr: { value: m.cr }, lr: { value: m.lr }, smax: { value: (im ?? m).smax ?? 1 }, ilo: { value: V3(im?.lo ?? [0, 0, 0]) }, isp: { value: im ? V3(im.hi).sub(V3(im.lo)) : V3([0, 0, 0]) }, icr: { value: im?.cr ?? 1 }, ilr: { value: im?.lr ?? 1 }, uvr: { value: new T.Vector4(a[0], a[1], b[0] - a[0], b[1] - a[1]) }, gloss: { value: GLOSS[name] ?? 0 }, bump: { value: BUMP[name] ?? 0 }, map: { value: t ? tex(`world/${t}.webp`, true) : null }, nor: { value: t ? tex(`world/${t}_n.webp`) : null }, wetk: { value: ['earth', 'stone', 'brick'].includes(name) ? 1 : 0 } };
   if (name === 'glass') return new T.ShaderMaterial({ defines: d, uniforms: u, side: T.DoubleSide, transparent: true, depthWrite: false, blending: T.CustomBlending, blendSrc: T.SrcAlphaFactor, blendDst: T.OneMinusSrcAlphaFactor, blendSrcAlpha: T.ZeroFactor, blendDstAlpha: T.OneFactor, vertexShader: VS, // old panes: a little sky, a little waver
     fragmentShader: `varying vec3 vW, vN; ${HAZE} void main(){ vec3 V = normalize(cameraPosition - vW), N = normalize(vN); if (dot(N, V) < 0.) N = -N; vec3 r = reflect(-V, N); r.y += .05 * sin(vW.x * 5. + vW.y * 3.) ; float f = pow(1. - max(dot(N, V), 0.), 3.), s = smoothstep(.0, .06, sin((vW.x + vW.z) * 2.2 + vW.y * 2.6) - .82) * .13; vec3 k = mix(hzA * 1.12, hzB * 1.1, clamp(r.y * 1.6 + .2, 0., 1.)); gl_FragColor = vec4(k * 1.05, clamp(.10 + .62 * f + s, 0., .8)); }` });
@@ -137,6 +137,9 @@ function material(E, name, m, inst = 0, im) { const row = E === envs.sf && ['woo
         #endif
         #if FAR
           if (glz > 0.) { vec3 r = reflect(-V, N); vec3 g = mix(hzA * .55, hzB * .62, smoothstep(-.1, .55, r.y + .18 * sin(vW.y * .06 + vW.x * .05))) * mix(vec3(1.), normalize(c + .001) * 1.7, .35) * (.62 + .38 * max(nl, 0.)); g += sunC * pow(max(dot(r, sun), 0.), 24.) * .8; col = mix(col, g, glz * .86); col += mix(vec3(1.15, .62, .26), vec3(1.05, .84, .58), fract(floor(vU.x * .37) * .618)) * wl * 1.15; }
+        #endif
+        #if DRIFT
+          { vec2 q = vec2(vW.x * .011 + vW.y * .006 - time * .022, vW.z * .010 + vW.y * .012); float n = sin(q.x * 2.1 + sin(q.y * 3.) * .8) * sin(q.y * 2.6 + sin(q.x * 1.7) * .9) * .5 + .5; col *= mix(vec3(.60, .66, .80), vec3(1.), smoothstep(.30, .52, n)); } // cloud shadows, crossing the mountain
         #endif
         #if LAMP
           col = c * 2.6;
