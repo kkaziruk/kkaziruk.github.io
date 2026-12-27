@@ -120,7 +120,7 @@ function pickUp() { sound.start(); answered = true; sound.quiet(); $('#card').hi
 // ---------------------------------------------------------------- the big board: a puzzle, or the way down into the chip
 let giant = null, stir = 0, chart = null, post = null, armed = true;
 const away = h => { if (h) el('a', '', { href: h, target: '_blank', rel: 'noopener' }).click(); };
-function setBoard(Z) { giant = makeGiant(Z, { calm: () => calm.matches, sound, S }); chart = flat(giant, () => sound.start()); post = makeLetter(Z, { calm: () => calm.matches, sound, box: $('#post'), off: lite });
+function setBoard(Z) { giant = makeGiant(Z, { calm: () => calm.matches, sound, S, lite }); chart = flat(giant, () => sound.start()); post = makeLetter(Z, { calm: () => calm.matches, sound, box: $('#post'), off: lite });
   giant.onFall = () => { if (calm.matches) return; $('#card').hidden = true; sound.fall(); };
   giant.onLand = () => fade(() => { away(PLACES.find(p => p.court).l[0][1]); giant.done(); if (place) Object.assign(at, placeView(place)); courtCard('chip'); }, '#04120f');
   giant.onPuzzle = mate => { if (!place?.court) return; if (mate) sound.win(); courtCard(mate ? 'right' : 'wrong'); if (TRAINER) setTimeout(() => away(TRAINER), mate ? 2600 : 1400); }; }
