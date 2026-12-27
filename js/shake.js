@@ -1,0 +1,20 @@
+// Under the cherry trees: reach up, shake a branch, and stand in what comes down. It stays on the path until you have gone.
+import * as T from '../lib/three.module.min.js';
+import { U } from './world.js';
+const cl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), ss = (a, b, x) => { const t = cl((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+function shower(n) { // every petal knows its own way down, so there is nothing to work out as they fall
+  const g = new T.InstancedBufferGeometry(), q = new T.PlaneGeometry(.095, .118, 2, 2); g.index = q.index; g.setAttribute('position', q.attributes.position); g.setAttribute('uv', q.attributes.uv); const a = new Float32Array(n * 4); for (let i = 0; i < a.length; i++) a[i] = Math.random(); g.setAttribute('k', new T.InstancedBufferAttribute(a, 4)); g.instanceCount = n;
+  const u = { t: { value: -1 }, at: { value: new T.Vector3() }, mist: U.mist }, m = new T.Mesh(g, new T.ShaderMaterial({ side: T.DoubleSide, uniforms: u, vertexShader: `attribute vec4 k; uniform float t; uniform vec3 at; varying vec2 u; varying float c, s;
+    mat3 turn(vec3 a){ vec3 S = sin(a), C = cos(a); return mat3(C.y * C.z, C.y * S.z, -S.y, S.x * S.y * C.z - C.x * S.z, S.x * S.y * S.z + C.x * C.z, S.x * C.y, C.x * S.y * C.z + S.x * S.z, C.x * S.y * S.z - S.x * C.z, C.x * C.y); }
+    void main(){ u = uv; c = k.w; float a = k.x * 6.2832, r = 3.0 * pow(k.y, .62), h = 3.1 + 2.6 * k.z, w = t - .25 - 2.6 * k.w * k.w - .25 * k.x, v = .85 + .55 * fract(k.x * 7.3), T = max(w, 0.), L = h / v, f = min(T, L), on = step(0., w); float e = 1. - smoothstep(L - .5, L, T);
+      vec3 p = at + vec3(cos(a) * r, .018 + .012 * k.x + h - v * f, sin(a) * r); p.xz += vec2(sin(f * 1.9 + k.z * 20.) * .34 + f * .10, cos(f * 1.6 + k.x * 30.) * .30);
+      vec3 q = position; q.z += .9 * abs(q.x) * abs(q.x) * 12. * e; q = turn(vec3(-1.5708 + e * sin(f * 3.1 + k.y * 9.) * 1.3, e * f * (1.5 + 2. * k.z), k.z * 6.28 + e * f * 1.2)) * q; s = .82 + .18 * abs(q.y) * 20. * e; vec4 P = viewMatrix * vec4(p + q * on * (1. - smoothstep(60., 70., t)), 1.); gl_Position = projectionMatrix * P; }`,
+    fragmentShader: 'varying vec2 u; varying float c, s; void main(){ vec2 q = (u - .5) * 2.; float w = sqrt(max(1. - q.y * q.y, 0.)) * (.78 - .14 * q.y); if (abs(q.x) > w || (q.y > .72 && abs(q.x) < (q.y - .72) * .7)) discard; gl_FragColor = vec4(mix(vec3(1.0, .60, .70), vec3(.88, .30, .45), c * .7 + .3 * smoothstep(.4, -1., q.y)) * min(s, 1.), .15); }' })); m.frustumCulled = false; m.visible = false; m.name = 'petals'; return { m, u }; }
+export function shake(Z, { sound, lite, calm } = {}) {
+  const S = [0, 1].map(() => shower(lite ? 600 : 1700)); for (const s of S) Z.g.add(s.m); let n = 0, arm = 0, told = 0, wide = 0;
+  return { here: null, look: null, lift: 0, goal: null, swayZ: 0, say: null, press: 0, get hold() { return arm > .9; }, off() { },
+    get hush() { return arm > 0 || told > 0 && told < 14; },
+    play(k, me) { if (k !== 'shake') return; if (arm > 0) return null; arm = 2.2; me.v = me.vx = me.vz = 0; const s = S[n++ % 2]; s.u.at.value.set(me.x, Z.height(me.x, me.z), me.z); s.u.t.value = -.35; s.m.visible = true; if (!told) told = .001; sound?.rustle?.(); return null; },
+    tick(dt, me) { arm = Math.max(0, arm - dt); for (const s of S) if (s.m.visible) { s.u.t.value += dt; if (s.u.t.value > 70) s.m.visible = false; } if (told > 0 && told < 14) told += dt; this.say = told > 4.2 && told < 12.5 ? 'The first trees from Tokyo had insects in them and were burnt. Two years later it sent 3,020 more.' : null; wide += ((arm > 0 || told > 0 && told < 4 && me.v < .5 ? 1 : 0) - wide) * (1 - Math.exp(-dt * 1.8)); me.wide = wide > .002 ? wide : 0; },
+    pose(m, me) { if (arm <= 0) return; const e = ss(0, .3, 2.2 - arm) * ss(0, .45, arm), s = Math.sin((2.2 - arm) * 19) * ss(1.9, 1.7, 2.2 - arm) * ss(.25, .4, 2.2 - arm); m.bones.arms.forEach(({ up, lo }, i) => { up.rotation.set(-2.75 * e + .16 * s, 0, (i ? 1 : -1) * .16 * e); lo.rotation.x = -.25 * e - .12 * s; }); m.head.rotation.x = -.42 * e; m.root.position.y += .05 * e + .02 * s; },
+    lock(me) { return me; } }; }
