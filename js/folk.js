@@ -52,6 +52,15 @@ export const FOLK = {
     { do: 'photo', at: [2.6, -23.5], h: -2.6, look: { skin: 7, hair: 'waves', hairC: 3, head: 'straw', top: 'tee', topC: 4, bottom: 'shorts', bottomC: 8, shoeC: 7 } },
     { at: [2.2, -58], to: [2.2, -96], v: 1.5, shy: 1, look: { skin: 3, hair: 'puffs', top: 'print', topC: 5, bottom: 'skirt', bottomC: 1, shoeC: 7 } },
     { do: 'paint', at: [-4.75, -79.5], dy: .87, h: -PI / 2, look: { skin: 2, body: 'broad', hair: 'fade', head: 'cap', headC: 1, face: 'short', top: 'tee', topC: 7, bottom: 'trousers', bottomC: 9, shoeC: 8 }, paint: '#e0a02a' }],
+  mumbai: [
+    { do: 'sit', at: [-8.44, -151.61], y: .69, drop: .69, h: -1.96, toward: -.7, look: { skin: 4, body: 'curvy', hair: 'bun', hairC: 0, top: 'print', topC: 1, bottom: 'trousers', bottomC: 7, shoeC: 8 } },
+    { do: 'sit', at: [-8.11, -152.36], y: .69, drop: .69, h: -2.0, toward: .7, look: { skin: 5, hair: 'waves', hairC: 0, face: 'short', top: 'tee', topC: 6, bottomC: 9, shoeC: 8 } },
+    { do: 'sit', at: [-10.77, -143.75], y: .69, drop: .69, h: -1.8, toward: .15, look: { skin: 5, body: 'broad', hair: 'fade', hairC: 6, face: 'tache', glasses: 'round', top: 'tee', topC: 7, bottomC: 8, shoeC: 8 } },
+    { do: 'sit', at: [-1.76, -163.51], y: .69, drop: .69, h: -2.03, toward: -.6, look: { skin: 3, hair: 'long', hairC: 0, top: 'tee', topC: 3, bottomC: 4, shoeC: 7 } },
+    { do: 'sit', at: [-1.42, -164.21], y: .69, drop: .69, h: -2.01, toward: .6, look: { skin: 5, hair: 'pony', hairC: 0, top: 'hoodie', topC: 2, bottomC: 9, shoeC: 7 } },
+    { do: 'sit', at: [4.95, -181.5], y: .69, drop: .69, h: -1.54, toward: -.5, look: { skin: 4, height: 'short', hair: 'waves', hairC: 0, top: 'tee', topC: 5, bottom: 'shorts', bottomC: 9, shoeC: 7 } },
+    { do: 'sit', at: [4.92, -182.3], y: .69, drop: .69, h: -1.52, toward: .5, look: { skin: 6, hair: 'fade', top: 'tee', topC: 1, bottomC: 9, shoeC: 8 } },
+    { at: [-5.8, -143.5], to: [-4.4, -151.0], v: .9, look: { skin: 5, hair: 'braids', hairC: 0, top: 'print', topC: 4, bottomC: 8, shoeC: 8 } }],
   panama: [
     { do: 'read', at: [-4.52, -30.6], y: .47, h: PI / 2, look: { skin: 3, body: 'broad', hair: 'fade', hairC: 6, face: 'tache', glasses: 'round', top: 'print', topC: 5, bottomC: 7, shoeC: 8 } },
     { at: [-1.1, -34], to: [-1.1, -78], v: .85, look: { skin: 4, hair: 'long', hairC: 1, top: 'tee', topC: 1, bottom: 'skirt', bottomC: 7, shoeC: 8 } },
