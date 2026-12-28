@@ -191,3 +191,4 @@ body:has(#read[open]) :is(#card,#bar),body:has(#albumd[open]) :is(#card,#bar){vi
 @media(max-aspect-ratio:4/5){#shelf .one{top:auto;width:auto;right:0;max-height:52vh;padding:56px 22px calc(128px + var(--b));background:linear-gradient(0deg,#16232bfa 0,#16232bf2 80%,#16232b00 100%);justify-content:flex-start}#shelf h3{font-size:32px}#shelf blockquote{font-size:20px;margin-top:14px}#shelf .note{margin-top:12px}#shelf .cap{bottom:calc(126px + var(--b))}#shelf .l button{padding:0 14px;font-size:17px}}
 @media(prefers-reduced-motion:reduce){#shelf .one.in>*{animation:none}}
 #man{position:fixed;z-index:3;left:0;top:0;margin:0;padding:5px 11px 6px;font:400 17px/1.25 "Baskervville",Baskerville,serif;color:#f3ede1;background:#16232bd9;border-radius:3px;pointer-events:none;white-space:nowrap}
+#hint.high{bottom:auto!important;top:84px}@media(max-width:600px){#trip button{font-size:16px}#hint.high{max-width:calc(100vw - 48px);text-wrap:balance}}
