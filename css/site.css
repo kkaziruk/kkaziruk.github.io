@@ -174,3 +174,5 @@ body:has(#read[open]) :is(#card,#bar),body:has(#albumd[open]) :is(#card,#bar){vi
 @media(max-width:600px){.bk .go{width:calc(100vw - 40px);grid-template-columns:auto auto auto;justify-content:space-between;gap:14px}.bk.done .go{justify-content:center;gap:40px}.bk .go button{font-size:16px}}
 /* large lettering sits a little closer together */
 :is(#home,#label b,#card h2,#look h2,#plain h1,#plain h3,#fly h2,#film h2,#dial h2,#places .z,.bk .pg h2,.bk .n b){letter-spacing:-.018em}#plain h1{letter-spacing:-.03em}
+
+#filmoff { flex: none; white-space: nowrap }
