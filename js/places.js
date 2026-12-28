@@ -120,7 +120,7 @@ p: ['A Chrome extension that shows how much of the thinking a prompt hands over,
     p: ['He was going to be about ten feet tall. Then they saw how big the room was, and made him nineteen.'], l: [['GitHub', G.slice(0, -1)]], on: ['Fly to Munich', 'munich'] },
   { id: 'mama', zone: 'munich', at: 'The table in the terminal', act: 'Sit down for a bit', name: 'A burger with Mama', title: 'A layover in Munich', c: [4.5, .98, -21.98], r: .95, off: [-3.1, .42, .5], tall: { c: [4.5, .92, -21.98], r: 1.3, from: [.55, 1.45, -21.4] }, reach: 2.6, stand: [2.7, -21.2],
     p: ['I was flying to South Africa with a layover here. Mama flew to Germany just to be in the airport, so that we could meet.', 'She had to ask them to let her through to the international side. They did, and we had a burger.'], l: [] },
-  { id: 'boarding', zone: 'munich', at: 'The gate', act: 'Board for South Africa', name: 'The flight to South Africa', c: [-6, 8.3, -106.6], r: 2.2, off: [2.5, .6, 7], reach: 4.6, stand: [-6, -102.4], into: 'joburg', land: [0, 6], open: 'Board', quiet: true, p: [], l: [] },
+  { id: 'boarding', zone: 'munich', at: 'The gate', act: 'Board for South Africa', name: 'The flight to South Africa', c: [-6, 8.1, -106.6], room: 26, r: 2.2, off: [2.5, .6, 7], reach: 4.6, stand: [-6, -102.4], into: 'joburg', land: [0, 6], open: 'Board', quiet: true, p: [], l: [] },
   ...Object.keys(STANDS).map(zone => ({ id: 'cards-' + zone, zone, at: 'The postcard stand', act: 'Look through the postcards', name: 'Postcards', title: 'Postcards', rack: true, quiet: true, close: true, r: .56, reach: 2.1, p: ['Pick one and go.'], l: [] })),
 ];
 // what the still of each project shows, for the page without the world
