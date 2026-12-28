@@ -1,6 +1,6 @@
 // How the world says a thing can be touched: as you come up to it the sun crosses it once, it stirs, and the runner looks over.
 import { U } from './world.js';
-const HERE = new Set([]), LONG = 1.5, AGAIN = 11, REST = 25, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), ss = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+const HERE = new Set(['joburg']), LONG = 1.5, AGAIN = 11, REST = 25, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), ss = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 export function makeNotice({ places, spot, man, still, stir, taught }) {
   let on = null, t = 9, look = 0; const seen = new Map(), g = U.glint.value, k = U.sweep.value;
   const start = (q, c) => { on = q; t = 0; seen.set(q.id, U.time.value); g.set(c[0], c[1], c[2], clamp((q.r ?? .5) * 1.25, .6, 4.6)); stir(q); taught(); };
