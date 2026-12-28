@@ -12,7 +12,7 @@ export function brush(Z, { sound, calm, touch } = {}) {
     tick(dt, me) {
       if (walk > 0) { walk -= dt; const dx = SPOT[0] - me.x, dz = SPOT[1] - me.z, D = Math.hypot(dx, dz); if (D < .25 || walk <= 0) { walk = 0; me.v = 0; arm = 4.4; t = 0; mine = 1; } else { const v = Math.min(5, 1.2 + D * 1.6); me.v = v; me.x += dx / D * Math.min(D, v * dt); me.z += dz / D * Math.min(D, v * dt); me.y = Z.height(me.x, me.z); me.h += wrap(Math.atan2(dx, dz) - me.h) * (1 - Math.exp(-dt * 9)); me.ph += v * dt * 2.35; } }
       if (arm > 0) { arm -= dt; me.v = 0; me.h += wrap(Math.PI - .12 - me.h) * (1 - Math.exp(-dt * 7)); lap -= dt; if (lap < 0) { lap = .52; sound?.brush?.(); } }
-      if (t < 0 && api.here === 'row') t = 0;
+      if (t < 0 && api.here === 'row') t = 4.4; // the card is about the neighbours, so the first house is already blue
       if (t < 0 && me.x < -27 && me.z < -318) t = 0; // walk on by and the painter gets on with it alone
       if (t >= 0 && t < 40) { t += dt * (calm ? 3 : 1); if (!done && t > 5.4) { done = true; } } U.row.value = t;
       wide += ((arm > 0 && t > .3 || mine && t > 0 && t < 13 && me.v < .5 ? 1 : 0) - wide) * (1 - Math.exp(-dt * 1.4)); me.wide = wide > .002 ? wide : 0;
