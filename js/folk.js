@@ -37,6 +37,8 @@ export async function folk(Z, L, o) {
 const PI = Math.PI;
 // people who really worked on these with Zack, standing by what they made
 const SOLBEE = { skin: 8, body: 'slim', hair: 'long', hairC: 0, head: 'cap', dyeHat: '#8798a6', word: 'AMOUR', top: 'hoodie', dye: '#ece3d0', bottomC: 9, shoeC: 7, extra: 'hoops', studs: 1, vest: 1 };
+// Jane, who made FoundFolio with Zack
+const JANE = { skin: 4, body: 'slim', hair: 'curls', hairC: 0, glasses: 'round', frame: '#b06a3c', top: 'tee', dye: '#6d6a45', bottom: 'maxi', dye2: '#ece2cf', shoeC: 8, extra: 'hoops', studs: 1 };
 const KEVIN = { skin: 8, hair: 'bob', hairC: 0, glasses: 'square', thin: 1, top: 'hoodie', dye: '#26304f', hoops: 1, collar: 1, chest: 'IRELAND', bottomC: 9, shoeC: 7 };
 const MANSY = { skin: 6, hair: 'waves', hairC: 0, glasses: 'square', thin: 1, top: 'jacket', dye: '#3b2b26', dye2: '#b0936a', extra: 'scarf', dyeX: '#73859a', shoeC: 8 };
 export const FOLK = {
@@ -84,5 +86,6 @@ export const FOLK = {
   dome: [
     { do: 'read', at: [-10.2, -53.17], y: 1.73, h: -.08, look: { skin: 8, hair: 'bob', hairC: 3, top: 'hoodie', topC: 6, bottomC: 4, shoeC: 7 } },
     { at: [1.0, -50], to: [1.0, -66], v: 1.75, look: { skin: 6, hair: 'curls', hairC: 1, top: 'hoodie', topC: 9, bottomC: 4, shoeC: 7, extra: 'pack', extraC: 3 } },
+    { at: [5.15, -43.4], h: -.9, greet: 'wave', name: 'Jane', look: JANE },
     { do: 'photo', at: [-3.6, -62], h: 2.9, look: { skin: 3, hair: 'bun', glasses: 'round', top: 'jacket', topC: 2, bottomC: 9, shoeC: 8 } }],
 };
