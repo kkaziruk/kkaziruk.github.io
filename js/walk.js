@@ -67,7 +67,7 @@ const WAY = Object.keys(CHAIN); // the order you come to them
 function tidy() { // keep where you are, what comes next and the garden; let go of the rest
   const i = WAY.indexOf(zone.name); for (const n of WAY) { const Z = zones[n]; if (!Z?.warmed || n === 'joburg' || n === zone.name || n === WAY[i + 1] || n === wanted || performance.now() - Z.since < 15e3) continue;
     for (const k in views) if (k.startsWith(n) || k.endsWith(n)) { views[k].rt.dispose(); views[k].geometry.dispose(); views[k].removeFromParent(); delete views[k]; } birds = birds.filter(b => b.zone !== Z); delete zones[n]; Z.letGo(); return; } }
-function enter(n) { if (zone?.name === n) return; bringUp(n); if (zone) { zone.g.visible = false; zone.scene?.off?.(); } zone = zones[n]; zone.g.visible = true; zone.c.set(1e9, 0, 0); dynIn(n); }
+function enter(n) { if (zone?.name === n) return; bringUp(n); if (zone) { zone.g.visible = false; zone.scene?.undress?.(); } zone = zones[n]; zone.g.visible = true; zone.c.set(1e9, 0, 0); dynIn(n); }
 const bringUp = n => { zones[n].g.traverse(o => { if (o.isMesh && o.name !== 'grass') o.updateMatrixWorld(); }); };
 
 // ---------------------------------------------------------------- feet
