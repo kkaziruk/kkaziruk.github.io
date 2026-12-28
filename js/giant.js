@@ -24,7 +24,7 @@ export function makeGiant(zone, { calm, sound, S, lite }) {
   // ---- the carved set takes the place of the plain one as soon as it has arrived
   let stone = null; const pole = { x: CX, z: CZ, t: 0 }; zone.extra = makeStone(zone, { men, tiles, top, x: CX, z: CZ, lite }).then(s => { stone = s; stir = true; }).catch(e => console.warn(e));
   const breathe = (dt, U) => { // squares lift towards you, or under the pointer, and lie flat for anyone who is playing
-    if (!stone) return; const v = U.me.value, dx = v.x - CX, dz = v.z - CZ, d = Math.hypot(dx, dz), still = calm() || busy || fall || sel || mode === 'puzzle'; pole.t -= dt; const near = clamp((10.5 - d) / 4, 0, 1), want = still ? 0 : near * near * (3 - 2 * near) * (hov ? .35 : 1), k = Math.min(1, 2.9 / (d || 1)), aimed = pole.t > 0;
+    if (!stone) return; const v = U.me.value, dx = v.x - CX, dz = v.z - CZ, d = Math.hypot(dx, dz), still = calm() || busy || fall || sel || mode === 'puzzle'; pole.t -= dt; const near = clamp((10.5 - d) / 4, 0, 1), want = 0, k = Math.min(1, 2.9 / (d || 1)), aimed = pole.t > 0;
     const moved = stone.toward(want, aimed ? pole.x : CX + dx * k, aimed ? pole.z : CZ + dz * k, dt); if (fall) return; if (moved) { stir = true; for (const m of tiles) stone.raise(m, m.h, m.h.y); }
     if (!busy && !mated) for (const m of men) if (!m.busy && !m.off) { const e = m === sel ? .14 : m === hov ? .05 : 0, was = m.e ?? 0; m.e = Math.abs(e - was) < .002 ? e : was + (e - was) * (1 - Math.exp(-dt * 14)); if (moved || m.e !== was) { stone.raise(m, m, top + m.e); stir = true; } } };
   // ---- where a piece may go
