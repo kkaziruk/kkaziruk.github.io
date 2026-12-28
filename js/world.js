@@ -6,7 +6,7 @@ export const fresh = u => window.RELEASE ? `${u}?v=${RELEASE}` : u; // this rele
 const picture = async n => { if (window.createImageBitmap) try { const r = await fetch(fresh(n)); return await createImageBitmap(await r.blob(), { imageOrientation: 'flipY', premultiplyAlpha: 'none', colorSpaceConversion: 'none' }); } catch { } return load.loadAsync(n); };
 export const tex = (n, srgb) => { if (texs[n]) return texs[n]; const t = texs[n] = new T.Texture(); t.ready = picture(n).then(i => { t.image = i; t.flipY = !(i instanceof HTMLImageElement) ? false : true; t.needsUpdate = true; }); t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = 8; if (srgb) t.colorSpace = T.SRGBColorSpace; return t; };
 // shared by everything, everywhere
-export const U = { lan: { value: Array.from({ length: 10 }, () => new T.Vector4()) }, dusk: { value: 0 }, row: { value: -1 }, time: { value: 0 }, mist: { value: new T.Vector4(1, 1, 1, 0) }, hot: { value: new T.Vector4() }, glint: { value: new T.Vector4(0, -99, 0, .1) }, sweep: { value: new T.Vector2() }, me: { value: new T.Vector4(0, -99, 0, 0) }, icam: { value: new T.Vector3() }, rs: { value: null }, rv: { value: new T.Matrix4() }, gloom: { value: 0 }, flash: { value: 0 }, wet: { value: 0 }, h: { value: 700 }, ember: { value: new T.Vector4(0, -99, 0, 0) } };
+export const U = { lan: { value: Array.from({ length: 10 }, () => new T.Vector4()) }, dusk: { value: 0 }, pu: { value: null }, pr: { value: new T.Vector4() }, ps: { value: new T.Vector4(1, 0, 9.6, 5.38) }, row: { value: -1 }, time: { value: 0 }, mist: { value: new T.Vector4(1, 1, 1, 0) }, hot: { value: new T.Vector4() }, glint: { value: new T.Vector4(0, -99, 0, .1) }, sweep: { value: new T.Vector2() }, me: { value: new T.Vector4(0, -99, 0, 0) }, icam: { value: new T.Vector3() }, rs: { value: null }, rv: { value: new T.Matrix4() }, gloom: { value: 0 }, flash: { value: 0 }, wet: { value: 0 }, h: { value: 700 }, ember: { value: new T.Vector4(0, -99, 0, 0) } };
 export const LIGHT = { // each place has its own hour of the day
   joburg: { sun: [-.46, .28, -.58], sunC: [3.0, 1.80, .82], floor: .30, amb: [.205, .19, .20], shadeC: [.94, .94, 1.10], hzA: [.96, .72, .50], hzB: [.42, .54, .72], hzS: [1.36, .86, .46], fog: .0050, fog0: 32, glo: .72, shaft: .36, dapple: .075, low: [.24, 2.8, 32], sky: 'world/sky.webp', bloom: .08, exp: 1.10 },
   mumbai: { sun: [-.80, .20, -.56], sunC: [1.55, .62, .22], amb: [.030, .030, .058], shadeC: [.86, .88, 1.22], hzA: [.62, .30, .26], hzB: [.15, .13, .31], hzS: [1.10, .50, .20], fog: .0021, fog0: 45, sky: 'world/sky-dusk.webp', bloom: .12, exp: 1.16 },
@@ -41,7 +41,8 @@ const LAN = `
   #define LEAF(x) max(x, -.8)
   #endif
   uniform vec4 lan[10]; uniform float dusk; const vec3 DIM = vec3(.075, .105, .21);
-  vec3 lantern(vec3 w, vec3 N){ vec3 s = vec3(0.); for (int i = 0; i < 10; i++) { vec3 v = lan[i].xyz - w; float d2 = dot(v, v); if (d2 < 150.) s += lan[i].w * (LEAF(dot(N, v / sqrt(d2 + .01))) * .55 + .45) / (.7 + d2 * .42) * smoothstep(150., 40., d2); } return s * vec3(3.1, 1.52, .55); }`; // paper lanterns after dark, js/lantern.js
+  vec3 lantern(vec3 w, vec3 N){ vec3 s = vec3(0.); for (int i = 0; i < 10; i++) { vec3 v = lan[i].xyz - w; float d2 = dot(v, v); if (d2 < 150.) s += lan[i].w * (LEAF(dot(N, v / sqrt(d2 + .01))) * .55 + .45) / (.7 + d2 * .42) * smoothstep(150., 40., d2); } return s * vec3(3.1, 1.52, .55); }
+  uniform sampler2D pu; uniform vec4 pr, ps; vec3 puppet(vec3 w, vec3 N){ vec3 q = w - pr.xyz; vec2 n = vec2(-ps.y, ps.x); float u = dot(q.xz, ps.xy) / ps.z, v = q.y / ps.w, d = dot(q.xz, n); if (u < 0. || u > 1. || v < 0. || v > 1. || d < -2.6 || d > 4.2) return vec3(0.); return vec3(1.75, 1.02, .46) * pr.w * texture2D(pu, vec2(u, v)).r * smoothstep(.0, .55, dot(N, vec3(n.x, .12, n.y))); }`; // paper lanterns after dark, js/lantern.js
 export const SHADE = `uniform sampler2D sm, rs; uniform mat4 sv, rv;
   float tap(sampler2D t, vec2 u, float z){ return step(z, texture2D(t, u).x); }
   float soft(sampler2D t, vec3 u){ vec2 S = vec2(textureSize(t, 0)), g = u.xy * S - .5, f = fract(g), b = (floor(g) + .5) / S, x = vec2(1. / S.x, 0.), y = vec2(0., 1. / S.y); float r = 0.;
@@ -168,7 +169,7 @@ function material(E, name, m, inst = 0, im) { const row = E === envs.sf && ['woo
         #endif
         if (ember.w > 0.) { vec3 e = ember.xyz - vW; e.y = min(e.y, -.25); float a = max(dot(N, normalize(e)) * .6 + .4, 0.); col += c * vec3(2.4, 1.02, .26) * ember.w * a * exp(-dot(e.xz, e.xz) / 7.) / (1. + e.y * e.y * 1.1); } col *= 1. + hot.w * .45 * vec3(1., .86, .6) * smoothstep(1.9, .3, distance(vW, hot.xyz)); if (sweep.y > 0.) col = lit(col, c, vW, N, normalize(cameraPosition - vW));
         #if LANT && !LAMP
-          if (dusk > 0.) { vec3 q = lantern(vW, n2); col += (c + c * c * .6) * q; }
+          if (dusk > 0.) { vec3 q = lantern(vW, n2); col += (c + c * c * .6) * q; } if (pr.w > 0.) col += (c + c * c * .6) * puppet(vW, n2);
         #endif
         col = haze(col, cameraPosition, vW); if (!(col.r + col.g + col.b < 200.)) col = vec3(0.); gl_FragColor = vec4(max(col, 0.), I); }` });
 }
