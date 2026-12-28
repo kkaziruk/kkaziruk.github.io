@@ -25,7 +25,7 @@ export const PLACES = [
   { id: 'stones', sub: 'for Mandela', zone: 'joburg', at: 'The ridge', act: 'Walk into the ring', name: 'Twenty-seven stones', spot: 'stones', r: 3., off: [-7.2, 2.7, 6.4],
     p: ['For Nelson Mandela. One stone for each of the 27 years he spent in prison, each a little taller than the last. The ring is left open where he walked out.'], l: [] },
   { id: 'phone', sub: 'a tutor you ring up', zone: 'joburg', at: 'The telephone box', act: 'Answer the telephone', name: 'Voxa', spot: 'phone', r: 1.3, off: [-1.9, .35, 4.4], reach: 7.5, call: true,
-    p: ['A tutor you ring up. You call a number, say what you’re stuck on in the language you speak, and it talks you through it. Mahmoud “Mansy” Hafez and I started it at the 2026 Hesburgh Libraries Hackathon.'], l: [['Code', G + 'voxa']] },
+    p: ['A tutor you ring up. You call a number, say what you’re stuck on in the language you speak, and it talks you through it. Mahmoud “Mansy” Hafez and I started it at the 2026 Hesburgh Libraries Hackathon.'], l: [['Code', G + 'voxa'], ['Z Forgotten Games, by Mansy', 'https://zfgames.org/']] },
   { id: 'ride', sub: 'round the bay to the Gateway', zone: 'mumbai', at: 'The kerb', act: 'Hop in', name: 'Tuk-tuk ride', spot: 'ride', r: 1.6, off: [-3.6, 1.2, -4.6], reach: 8, ride: true,
     p: ['It knows the way.'], l: [] },
   { id: 'asteroids', sub: 'the arcade game, in Python', zone: 'mumbai', at: 'The arcade machine', act: 'Put in a coin', snd: 'coin', name: 'Asteroids', spot: 'arcade', r: 1.05, off: [-2.0, .3, 2.9], reach: 7,
