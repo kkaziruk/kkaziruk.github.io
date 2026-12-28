@@ -1,0 +1,42 @@
+dialog.atlas:not([open]){display:none}
+.atlas::backdrop{background:#101d2a}
+.atlas{width:auto;height:auto;max-width:none;max-height:none;margin:0;padding:0;border:0;outline:0;--sea:#101d2a;--land:#1b2d3d;--ivory:#f1e7d6;--dim:#93a0a8;--light:#ffd69a;position:fixed;inset:0;overflow:hidden;background:var(--sea);color:var(--ivory);font-family:Baskervville,Baskerville,Georgia,serif}
+.atlas button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer}
+.atlas .view{position:absolute;inset:0;background:center/cover no-repeat;opacity:0;transform:scale(1.03);transition:opacity .9s ease,transform 5s cubic-bezier(.2,.7,.2,1)}
+.atlas .view.on{opacity:1;transform:none}
+.atlas .view.far{filter:grayscale(1) brightness(.42) contrast(1.1)}
+.atlas .shade{position:absolute;inset:0;opacity:0;transition:opacity .9s ease;background:linear-gradient(#101d2ab3,#101d2a59 35%,#101d2a59 65%,#101d2acc)}
+.atlas.look .shade{opacity:1}
+.atlas .page{position:absolute;left:50%;top:50%;width:max(100vw,177.78vh);aspect-ratio:16/9;transform:translate(-50%,-50%);container-type:size;--u:calc(100cqw/1600)}
+.atlas svg{position:absolute;inset:0;width:100%;height:100%}
+.atlas .land{fill:var(--land);transition:opacity .9s ease}
+.atlas.look .land{opacity:0}
+.atlas .way{fill:none;stroke:var(--ivory);stroke-width:1;opacity:.34;transition:opacity .9s}
+.atlas.look .way{opacity:0}
+.atlas .place{position:absolute;width:0;height:0}
+.atlas .place i{position:absolute;left:-3px;top:-3px;width:6px;height:6px;border-radius:50%;background:var(--dim);transition:background .5s,box-shadow .5s}
+.atlas .place.seen i{background:var(--light);box-shadow:0 0 10px 3px #ffc37a66,0 0 34px 12px #ffb25a2e}
+.atlas .place.here i::after{content:"";position:absolute;inset:-7px;border:1px solid var(--ivory);border-radius:50%}
+.atlas .place.lit i{animation:flicker 3.4s ease-in-out infinite}
+@keyframes flicker{0%,100%{background:var(--dim);box-shadow:none}45%,60%{background:var(--light);box-shadow:0 0 12px 4px #ffc37a66,0 0 34px 12px #ffb25a2e}}
+.atlas .place span{position:absolute;white-space:nowrap;font-size:max(15px,calc(var(--u)*23));line-height:1;letter-spacing:-.005em;color:var(--dim);transition:color .5s,opacity .6s;padding:12px 14px}
+.atlas .place.seen span{color:var(--ivory)}
+.atlas .r span,.atlas .l span{top:0}.atlas .r span{left:2px;transform:translateY(-52%)}.atlas .l span{right:2px;transform:translateY(-52%)}
+.atlas .b span{top:4px;transform:translateX(-50%)}.atlas .t span{bottom:4px;transform:translateX(-50%)}
+.atlas i{transition:opacity .6s}.atlas.look .place:not(.on) :is(i,span){opacity:0}
+.atlas.look .place.on span{color:var(--ivory)}
+.atlas .place:focus-visible{outline:0}.atlas .place:focus-visible span{text-decoration:underline;text-underline-offset:.3em;text-decoration-thickness:1px}
+.atlas .line{position:absolute;left:0;right:0;bottom:clamp(20px,3.4vh,38px);display:flex;justify-content:space-between;align-items:baseline;gap:2em;padding:0 clamp(20px,2.6vw,42px);font-size:clamp(16px,1.2vw,19px)}
+.atlas .line p{margin:0;color:var(--ivory);opacity:.85}
+.atlas .line button{padding:10px 0;opacity:.85}.atlas .line button:hover{opacity:1;text-decoration:underline;text-underline-offset:.3em;text-decoration-thickness:1px}
+@media(max-aspect-ratio:1/1){.atlas.look .place:not(.on) :is(i,span){opacity:.5}.atlas{overflow:auto;display:grid;grid-template-rows:auto 1fr auto}
+.atlas .view,.atlas .shade{position:fixed}
+.atlas .page{position:relative;left:0;top:0;width:100%;transform:none;aspect-ratio:auto;padding-top:64vw;container-type:inline-size}
+.atlas svg{height:64vw;inset:0 auto auto 0}
+.atlas .place{position:relative;left:0!important;top:0!important;display:block;width:100%;height:auto;text-align:left}
+.atlas .place span{position:relative;inset:auto!important;transform:none!important;display:block;font-size:22px;padding:11px 24px 11px 48px}
+.atlas .place i{left:26px;top:calc(50% - 3px);z-index:1}
+.atlas .line{position:relative;bottom:auto;padding:10px 24px 26px;flex-wrap:wrap;gap:0 2em}.atlas .line p{order:-1;flex:0 0 100%;padding:4px 0 6px;min-height:1.6em}}
+@media(prefers-reduced-motion:reduce){.atlas *{animation:none!important;transition:none!important}}
+
+.atlas[open]{animation:atlas .7s ease-out}@keyframes atlas{from{opacity:0}}
