@@ -149,3 +149,4 @@ body.eyes::before { opacity: 1; }
 #name .go{position:absolute;left:0;right:0;bottom:0;margin:0;padding:46px 0 calc(20px + var(--b));background:linear-gradient(#07081a00,#07081a80 60%,#07081ab0);display:flex;justify-content:center;gap:12px;pointer-events:none}#name .go button{pointer-events:auto;min-height:48px;padding:0 24px;border-radius:4px;background:#0b0a20d9;color:#fdf6e6}#name .go #readon{background:#f2c14e;color:#1b2322}#name.in #readon{display:none}#name .go button:hover{filter:brightness(1.12)}#name .go button:focus-visible{outline:3px solid #fdf6e6;outline-offset:3px}
 #read .words h3{font:400 clamp(24px,2.4vw,31px)/1.15 "Goudy 1911",serif;margin:1.7em 0 .6em}#read .words p+p{margin-top:.95em}#read .by{font-style:italic;margin-bottom:1.6em}#read blockquote{margin:1.2em 0;padding-left:1.2em;border-left:2px solid #2a201855}
 @media(prefers-reduced-motion:reduce){#name .poem span,#name .k.on{animation:none}}
+#name.over{background:#0c0a22}
