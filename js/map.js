@@ -20,6 +20,7 @@ export const HOST = { home: 'joburg', central: 'ny', palace: 'sf' };
 const SHORT = { house: 'About me', chip: 'Packet processor chip', phone: 'Voxa', lectures: 'Lecture matcher', tuktuk: 'Tuk-tuk robot', shirt: 'Tactile shirt', machiavelli: 'Essay on Machiavelli', speech: 'My Golden Dome speech', coaster: 'My rating, as a rollercoaster' };
 // one pencilled note at a time: the first of these the visitor hasn't found yet
 const NOTES = [['suitcase', 'joburg', 'Somebody left a suitcase where the path forks.'], ['hammock', 'guna', 'Stay in the hammock until it gets dark.'], ['brush', 'sf', 'The painter in San Francisco has a spare brush.'], ['bus', 'joburg', 'There’s a bag packed for the bus in Johannesburg.'], ['shake', 'dc', 'Shake a branch in Washington.'], ['guard', 'ny', 'There’s a book on a chair by the green door in New York.'], ['drum', 'panama', 'Nobody’s playing the drum in Panama City.'], ['boat', 'sf', 'There’s a boat tied up on the beach in San Francisco.'], ['books', 'joburg', 'One bookshelf in the house has my five favourites on top.'], ['blanket', 'ny', 'Somebody’s sitting on a blue blanket in New York.']];
+const NUM = ['', '', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine'];
 const el = (n, a = {}, ...k) => { const e = document.createElement(n); for (const [q, v] of Object.entries(a)) q === 'on' ? e.addEventListener('click', v) : e.setAttribute(q, v); e.append(...k); return e; };
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches, ease = t => 1 - (1 - t) ** 3;
 const byId = Object.fromEntries(STOPS.map(s => [s.id, s])), title = id => SHORT[id] ?? byId[id].name;
@@ -37,7 +38,7 @@ export function makeMap(root, { state, go, travel, close }) {
       const pic = el('button', { class: 'pic', 'aria-label': `${c.name}, open the plan`, on: () => city(z) }); if (seen) pic.append(el('img', { src: file('v-' + z), alt: '' }));
       const words = el('div', { class: 'words' }, el('h3', {}, el('button', { on: () => city(z) }, c.name))); if (z === S.here) words.append(el('p', { class: 'here' }, 'You are here'));
       if (c.work.length) words.append(el('ul', {}, ...c.work.map(id => el('li', {}, door(id, {}, title(id)))))); box.append(pic, words); page.append(box); if (focus === z) requestAnimationFrame(() => pic.focus({ preventScroll: true })); }
-    page.append(leave()); const n = NOTES.find(q => !S.found.has(q[0])); if (n) page.append(el('p', { class: 'note' }, n[2]));
+    page.append(leave()); const w = S.order.filter(q => !S.lit.includes(q)).length, n = w && S.order.length === 10 ? 'That’s all ten. Go and walk under the jacarandas in Johannesburg.' : w > 1 ? `${NUM[w]} lanterns are waiting for you under the jacarandas in Johannesburg.` : NOTES.find(q => !S.found.has(q[0]))?.[2]; if (n) page.append(el('p', { class: 'note' }, n));
     sheet.replaceChildren(page); const q = focus ?? S.here, x = (CITIES[q].v[0] + (CITIES[q].t === 'r' ? 84 : 0)) / 1600, y = CITIES[q].v[1] / 900; sheet.scrollTop = y * page.offsetHeight - sheet.clientHeight / 2; sheet.scrollLeft = x * page.offsetWidth - sheet.clientWidth / 2; }
 
   async function city(z, s = z === state().here ? state().zone : z) { const me = ++run, S = state(), c = CITIES[z], [x0, x1, d0, d1] = GROUND[s], tall = innerWidth < innerHeight; now = [z, s]; sheet.className = 'sheet town' + (tall ? ' tall' : '');
