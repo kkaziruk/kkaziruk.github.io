@@ -25,7 +25,7 @@ a{color:inherit;text-underline-offset:.22em;text-decoration-thickness:1px}
 #places ol{list-style:none;margin:0;padding:0}
 #places button{display:grid;grid-template-columns:auto auto;justify-content:space-between;gap:26px;width:100%;text-align:left;padding:7px 18px;align-items:baseline}
 #places button i{opacity:.8}
-#places .z{display:flex;font:21px/1.15 "Goudy 1911",serif;padding:5px 18px}#places .z::after{content:"";align-self:center;width:7px;height:7px;border:solid;border-width:0 1.5px 1.5px 0;transform:rotate(45deg) translate(-2px,-2px);opacity:.7}#places .z[aria-expanded=true]::after{transform:rotate(225deg) translate(-2px,-2px)}#places ol ol{padding:0 0 8px 14px;margin-left:18px;border-left:1px solid #fdf6e640}#places ol[hidden]{display:none}#places{width:min(530px,calc(100vw - 24px));box-sizing:border-box}
+#places .z{display:flex;font:21px/1.15 "Goudy 1911",serif;padding:5px 18px}#places .z::after{content:"";align-self:center;width:7px;height:7px;border:solid;border-width:0 1.5px 1.5px 0;transform:rotate(45deg) translate(-2px,-2px);opacity:.7}#places .z[aria-expanded=true]::after{transform:rotate(225deg) translate(-2px,-2px)}#places ol ol{padding:6px 0 8px 14px;margin-left:18px;border-left:1px solid #fdf6e640}#places ol[hidden]{display:none}#places{width:min(530px,calc(100vw - 24px));box-sizing:border-box}
 #places{max-height:calc(100vh - 90px);overflow:auto}
 #load,#hint{position:fixed;left:50%;bottom:calc(30px + var(--b));transform:translateX(-50%);margin:0;text-align:center;text-shadow:0 1px 8px #1a1420,0 0 2px #1a1420;transition:opacity .6s;pointer-events:none;width:max-content;max-width:calc(100vw - 40px)}
 /* a name appears beside the thing itself */
@@ -120,3 +120,12 @@ body.eyes::before { opacity: 1; }
 #film .top span{display:flex;gap:24px}#film [hidden]{display:none}#film p{margin:4px 0 0;min-height:44px}
 
 #plain .dome{background:#1d3a52}#plain .dome article:not(.lead){grid-column:span 3}@media(max-width:860px){#plain .dome article:not(.lead){grid-column:auto}}
+
+/* the rollercoaster, over the whole window */
+#coaster{position:fixed;inset:0;z-index:10;opacity:0;pointer-events:none;transition:opacity .5s}#coaster.in{opacity:1;pointer-events:auto}#coaster.away{opacity:0;transition:opacity .85s;pointer-events:none}#coaster iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#efe6da}
+#coaster .cloud{position:absolute;inset:0;background:radial-gradient(120% 90% at 50% 40%,#fff6ea,#f0e2d6 60%,#d9d2dc);transition:opacity .6s}#coaster.through .cloud{opacity:0;pointer-events:none;transition-duration:1.3s}
+#coaster .top{position:absolute;top:calc(18px + var(--t));right:calc(18px + var(--s));display:flex;gap:8px}#coaster .top button{min-height:44px;padding:0 18px;background:#0b2140;color:#fdf6e6;border-radius:4px;font-size:19px}#coaster .top button:hover{text-decoration:underline;text-underline-offset:.22em}
+#coaster .who{position:absolute;right:calc(18px + var(--s));bottom:calc(14px + var(--b));margin:0;max-width:min(44vw,560px);font-size:15px;line-height:1.35;text-align:right;color:#fdf6e6;background:#0b2140c9;border-radius:4px;padding:7px 12px}#coaster .who a{text-decoration:underline;text-underline-offset:.2em;text-decoration-thickness:1px}
+#coaster .note{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);margin:0;color:#2a2622;font-size:24px;text-align:center;width:min(90vw,30em)}#coaster .note a{text-decoration:underline}
+#coaster .who{transition:opacity 1s}#coaster .who.small{opacity:.62}#coaster .who:hover,#coaster .who:focus-within{opacity:1}
+@media(max-width:700px){#coaster .top{flex-direction:column-reverse;top:calc(12px + var(--t));right:calc(12px + var(--s));align-items:stretch}#coaster .top button{font-size:17px;padding:0 13px}#coaster .who{font-size:12px;top:calc(118px + var(--t));right:calc(12px + var(--s));bottom:auto;max-width:36vw;padding:5px 9px}}
