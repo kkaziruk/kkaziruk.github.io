@@ -114,7 +114,7 @@ export function person(look) {
   const white = matte('#f7efe4'), iris = matte(L.skin > 6 ? '#5b4632' : '#3a2114'), glint = dynMat('#ffffff', { glow: 1 }), r = at.er - .0018, dome = (R, a) => new T.SphereGeometry(R, 28, 10, 0, PI * 2, 0, a).rotateX(PI / 2);
   for (const s of [-1, 1]) { const o = new T.Group(); o.position.set(s * at.eye[0], at.eye[1], at.eye[2] - .004); const gaze = part(o, 0, 0, 0, k => { k.at(ball(r, 26), white).at(dome(r + .0005, .47), iris).at(dome(r + .0009, .25), dark).at(egg(.0062, .0068, .003), glint, -.0095, .0125, r - .0025); }), lid = part(o, 0, 0, 0, k => { k.at(new T.SphereGeometry(r + .0016, 28, 12, 0, PI * 2, 0, PI / 2), lidM).at(new T.TorusGeometry(r + .0014, .0021, 6, 26, PI).rotateX(PI / 2), dark); }); crown.add(o); eyes.push({ gaze, lid }); }
   const OPEN = -.50, SHUT = .62, SD = Math.random(), SD2 = Math.random(), SD3 = Math.random(), TEMPO = .82 + SD * .36, SLOUCH = (SD2 - .4) * .07, TILT = (SD3 - .5) * .05, SWING = .85 + SD2 * .3; // each person their own rhythm and carriage
-  let blink = 1 + Math.random() * 3, lastT = null, gx = 0, gy = 0, tx = 0, ty = 0, dart = Math.random() * 2, hy = 0, hx = 0, eyeY = 0, eyeK = 0;
+  let blink = 1 + Math.random() * 3, lastT = null, rg = null, gx = 0, gy = 0, tx = 0, ty = 0, dart = Math.random() * 2, hy = 0, hx = 0, eyeY = 0, eyeK = 0;
   const face = (x = 0, y = 0, dt = 1 / 60) => { blink -= dt; const e = blink < .13 ? Math.sin(Math.max(0, blink) / .13 * PI) : 0; if (blink < 0) blink = Math.random() < .18 ? .22 : 1.6 + Math.random() * 4; x = mix(x, -.05, eyeK); y = mix(y, eyeY, eyeK); for (const q of eyes) { q.lid.rotation.x = OPEN + (SHUT - OPEN) * Math.min(1, e * 1.3) + Math.max(0, x) * .5; q.gaze.rotation.set(x, y, 0); } }; face();
   // a skirt that hangs is not a skirt that lies over a lap: sitting down, its cloth goes with the thighs
   const lap = L.top === 'dress' && bottom !== 'trousers' ? { m: upper } : bottom === 'skirt' || bottom === 'maxi' ? { m: under } : null;
@@ -123,7 +123,7 @@ export function person(look) {
       const th = ss(.80, .68, y), kn = ss(.40, .28, y), q = ss(-.05, .05, x), k = ss(.72, .46, y); I.set(y > .45 ? [6, 8, 10, 0] : [6, 8, 7, 9], i * 4); W.set(y > .45 ? [th * q, th * (1 - q), 1 - th, 0] : [(1 - kn) * q, (1 - kn) * (1 - q), kn * q, kn * (1 - q)], i * 4); P.setZ(i, z > 0 ? z * (1 - .30 * k) : z * (1 - .15 * k)); }
     g.setAttribute('skinIndex', new T.BufferAttribute(I, 4)); g.setAttribute('skinWeight', new T.BufferAttribute(W, 4)); const m = lap.s = new T.SkinnedMesh(g, lap.m.material); m.frustumCulled = false; m.bind(skeleton, new T.Matrix4()); root.add(m); };
   const head = neck, RZ = .17 + (w - 1) * .3 + (L.top === 'dress' || kurta ? .05 : 0) + (L.bottom === 'maxi' || L.bottom === 'skirt' ? .05 : 0);
-  return { root, head, look: L, bones: { arms, legs, chest, rig }, eye(y, k) { eyeY = Math.max(-.6, Math.min(.6, y)); eyeK = k; },
+  return { root, head, look: L, bones: { arms, legs, chest, rig }, regard(y, p) { rg = y === null ? null : [y, p]; }, eye(y, k) { eyeY = Math.max(-.6, Math.min(.6, y)); eyeK = k; },
     animate(t, phase, speed, turn = 0) { // speed: 0 standing, 1 walking, 1.7 running
       const dt = lastT === null ? 1 / 60 : Math.max(0, Math.min(.05, t - lastT)); lastT = t; const a = Math.min(1, speed), run = Math.max(0, speed - 1), c = phase, sw = Math.sin(c), idle = 1 - a, ti = t * TEMPO + SD * 40;
       const sh = Math.max(-1, Math.min(1, Math.sin(ti * .21) * 3)) * idle, br = Math.sin(ti * 1.55), b = Math.abs(Math.cos(c)), plant = Math.max(0, Math.cos(c * 2 - .5)); // sh: which leg carries the weight when standing
@@ -134,7 +134,7 @@ export function person(look) {
       rig.position.y = ((b - .55) * .05 - plant * .012) * a * (1 + run) - Math.abs(sh) * .007; rig.position.x = (-sw * .016 * a + sh * .022); rig.rotation.z = -sw * .018 * a; hips.rotation.set(0, -sw * .1 * a, sw * .05 * a + sh * .05);
       const sq = 1 + (b - .5) * .04 * a + br * .011 * idle; chest.scale.set(1 / Math.sqrt(sq), sq, 1 / Math.sqrt(sq));
       // eyes dart first; the head follows them, and the chest follows the head
-      dart -= dt; if (dart < 0) { dart = .5 + Math.random() * 2.6; const far = Math.random() < .35; tx = (Math.random() - .5) * (far ? .22 : .08); ty = (Math.random() - .5) * (far ? 1.1 : .25) * (1 - a * .7); } gx += (tx - gx) * Math.min(1, dt * 22); gy += (ty - gy) * Math.min(1, dt * 22); hy += (gy * .62 - hy) * Math.min(1, dt * 2.6); hx += (gx * .5 - hx) * Math.min(1, dt * 2.6);
+      dart -= dt; if (dart < 0) { dart = .5 + Math.random() * 2.6; const far = Math.random() < .35; tx = (Math.random() - .5) * (far ? .22 : .08); ty = (Math.random() - .5) * (far ? 1.1 : .25) * (1 - a * .7); } if (rg) { tx = rg[1] * 1.3; ty = rg[0] * 1.35; } gx += (tx - gx) * Math.min(1, dt * 22); gy += (ty - gy) * Math.min(1, dt * 22); hy += (gy * .62 - hy) * Math.min(1, dt * 2.6); hx += (gx * .5 - hx) * Math.min(1, dt * 2.6);
       chest.rotation.set(.05 * a + .16 * run + SLOUCH + br * .008 * idle, sw * .11 * a + hy * .22 * idle, -turn * .08 + sw * .03 * a - sh * .035 + TILT * .4);
       head.rotation.set(-.04 * a - .1 * run - SLOUCH * .7 + hx + Math.sin(c * 2 + .8) * .022 * a - br * .006 * idle, -sw * .07 * a + hy, -turn * .06 - sw * .03 * a + sh * .03 + TILT);
       face(gx - hx, gy - hy, dt); },
