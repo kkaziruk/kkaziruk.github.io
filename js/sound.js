@@ -2,8 +2,9 @@
 import { fresh } from './world.js';
 const ss = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const TAU = Math.PI * 2, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+import { classical } from './music.js';
 export function makeSound(Ctx = () => new AudioContext()) {
-  let voices = 0, ac, out, bus = {}, ring, radio, crackle, engine, putt, putter, muted = false, lastStep = 0, nextWave = 0, drone;
+  const music = classical(); let voices = 0, ac, out, bus = {}, ring, radio, crackle, engine, putt, putter, muted = false, lastStep = 0, nextWave = 0, drone;
   const buf = (sec, f, ch = 1) => { const b = ac.createBuffer(ch, sec * ac.sampleRate, ac.sampleRate); for (let c = 0; c < ch; c++) f(b.getChannelData(c), ac.sampleRate, c); return b; };
   const gain = (v, to = out) => { const g = ac.createGain(); g.gain.value = v; g.connect(to); return g; };
   const filt = (type, f, q, to) => { const n = ac.createBiquadFilter(); n.type = type; n.frequency.value = f; n.Q.value = q; n.connect(to); return n; };
@@ -28,10 +29,10 @@ export function makeSound(Ctx = () => new AudioContext()) {
     engine = gain(0); for (const [f, a] of [[62, .5], [93, .35], [124.6, .3], [187, .14]]) { const o = ac.createOscillator(); o.type = 'sawtooth'; o.frequency.value = f; o.connect(filt('lowpass', 420, 1, gain(a * .5, engine))); o.start(); }
     putt = gain(0); putter = loop(buf(1, (d, sr) => { for (let k = 0; k < 16; k++) { const o = (k / 16 + (k % 2) * .006) * sr | 0, a = .8 + .2 * Math.sin(k * 2.4); for (let i = 0; i < sr * .055; i++) d[(o + i) % d.length] += a * (Math.sin(TAU * 88 * i / sr) * .8 + Math.sin(TAU * 171 * i / sr) * .4 + (Math.random() * 2 - 1) * .35) * Math.exp(-i / sr * 62); } }), filt('lowpass', 900, .6, putt));
     drone = gain(0); for (const [f, a] of [[55, .5], [82.5, .3], [110.4, .22], [165.3, .1]]) { const o = ac.createOscillator(); o.type = 'sawtooth'; o.frequency.value = f; o.connect(filt('lowpass', 260, 2, gain(a * .5, drone))); o.start(); }
-    ac.resume?.()?.catch?.(() => { });
+    music.begin(ac, out); ac.resume?.()?.catch?.(() => { });
   }
   async function tune() { // an original amapiano track for the radio by the fire (made by site-film/music/braai.py)
-    try { const b = await ac.decodeAudioData(await (await fetch('sound/braai.mp3')).arrayBuffer()), a = b.getChannelData(0), skip = 1105 / 44100, len = 68.571428, s = ac.createBufferSource(); s.buffer = b; s.loop = true; if (b.duration > len + skip) { s.loopStart = skip; s.loopEnd = skip + len; } s.connect(radio.box); s.connect(radio.clean); s.start(0, skip); } catch (e) { console.warn('No music:', e.message); } }
+    try { const b = await ac.decodeAudioData(await (await fetch('sound/braai.mp3')).arrayBuffer()), a = b.getChannelData(0), skip = 1105 / 44100, len = 68.571428, s = ac.createBufferSource(); s.buffer = b; s.loop = true; if (b.duration > len + skip) { s.loopStart = skip; s.loopEnd = skip + len; } s.connect(radio.box); s.connect(radio.clean); s.start(0, skip); radio.t0 = ac.currentTime; } catch (e) { console.warn('No music:', e.message); } }
   const to = (p, v, t = .25) => p.setTargetAtTime(v, ac.currentTime, t);
   function tone(f, t = 0, d = .2, v = .1, type = 'sine', end, dest) { if (!ac) return; const o = ac.createOscillator(), g = ac.createGain(), n = ac.currentTime + t; o.type = type; o.frequency.setValueAtTime(f, n); if (end) o.frequency.exponentialRampToValueAtTime(end, n + d); g.gain.setValueAtTime(0, n); g.gain.linearRampToValueAtTime(v, n + .005); g.gain.exponentialRampToValueAtTime(.0001, n + d); o.connect(g).connect(dest || out); o.start(n); o.stop(n + d + .03); }
   function hiss(t, d, v, type, f0, f1, q = .7, attack = .01) { if (!ac) return; const s = ac.createBufferSource(), g = ac.createGain(), n = ac.currentTime + t; s.buffer = white; s.loop = true; const l = filt(type, f0, q, g); l.frequency.setValueAtTime(f0, n); l.frequency.exponentialRampToValueAtTime(f1, n + d); g.gain.setValueAtTime(.0001, n); g.gain.linearRampToValueAtTime(v, n + attack); g.gain.exponentialRampToValueAtTime(.0001, n + d); s.connect(l); g.connect(out); s.start(n, Math.random() * 3); s.stop(n + d + .05); }
@@ -41,13 +42,13 @@ export function makeSound(Ctx = () => new AudioContext()) {
   return {
     toot() { for (const t of [0, .2]) for (const f of [392, 494]) tone(f, t, .15, .05, 'sawtooth', f * .97); }, chirp() { tone(880, 0, .07, .025, 'triangle'); tone(1174, .08, .1, .025, 'triangle'); },
     start, tone, get ctx() { return ac; }, get muted() { return muted; },
-    mute(m) { muted = m; if (ac) to(out.gain, m ? 0 : .9, .05); }, sleep(s) { ac && (s ? ac.suspend() : ac.resume()); },
+    mute(m) { muted = m; if (ac) to(out.gain, m ? 0 : .9, .05); }, music, sleep(s) { music.sleep(s); ac && (s ? ac.suspend() : ac.resume()); },
     frame(p, yaw, o) { if (!ac || ac.state !== 'running') return; const L = ac.listener, duck = o.call || voices > 0 ? .35 : 1; if (L.positionX) { L.positionX.value = p.x; L.positionY.value = p.y; L.positionZ.value = p.z; L.forwardX.value = -Math.sin(yaw); L.forwardY.value = 0; L.forwardZ.value = -Math.cos(yaw); L.upX.value = 0; L.upY.value = 1; L.upZ.value = 0; }
       const far = q => q ? Math.hypot(p.x - q[0], p.z - q[2]) : 99; to(bus.wind.gain, (.05 + o.rain * .10 + (o.fly ?? 0) * .3) * duck); to(bus.rain.gain, o.rain * .035 * duck); to(bus.patter.gain, o.rain * .075 * duck); to(bus.crickets.gain, (o.night ?? 0) * .045 * duck); to(bus.city.gain, (o.city ?? 0) * .10 * duck); to(engine.gain, (o.engine ?? 0) * .22, .4); { const w = far(o.tuk), q = o.putt ? o.putt * .26 : w < 30 ? .16 / (1 + (w / 4) ** 2) : 0; to(putt.gain, q, .15); to(putter.playbackRate, o.putt ? .75 + o.putt * .85 : .8, .2); }
-      const f = o.phone, d = far(f); if (f) { ring.p.positionX.value = f[0]; ring.p.positionY.value = f[1]; ring.p.positionZ.value = f[2]; ring.lp.frequency.value = clamp(9000 * Math.exp(-d * .075), 900, 8000); } if (f && o.ringing && d < 6.5) to(ring.g.gain, 2.4 * ss(6.5, 2.2, d), .1); else ring.g.gain.value = 0;
+      const f = o.phone, d = far(f); if (f) { ring.p.positionX.value = f[0]; ring.p.positionY.value = f[1]; ring.p.positionZ.value = f[2]; ring.lp.frequency.value = clamp(9000 * Math.exp(-d * .075), 900, 8000); } if (f && o.ringing && d < 26) to(ring.g.gain, 1.5 * ss(26, 8, d) + 1.1 * ss(9, 2.2, d), .1); else ring.g.gain.value = 0;
       const r = far(o.radio); if (o.radio && !radio) { radio = { g: gain(0), p: ac.createStereoPanner() }; radio.p.connect(radio.g); radio.box = filt('highpass', 230, .7, filt('lowpass', 3600, .9, gain(.9, radio.p))); radio.clean = gain(0, radio.p); tune(); }
-      // far off it is a small radio across a garden; close to, the whole track opens up
-      if (radio) { const near = o.radio ? 1 / (1 + (r / 7.5) ** 2) : 0; to(radio.g.gain, (r < 70 ? .05 * clamp(1.4 - r / 50, 0, 1) + .85 * near : 0) * duck, .35); to(radio.clean.gain, ss(.25, .8, near), .4); if (o.radio) { const x = o.radio[0] - p.x, z = o.radio[2] - p.z; to(radio.p.pan, r < 90 ? clamp((x * Math.cos(yaw) - z * Math.sin(yaw)) / Math.max(r, 3), -1, 1) * .75 : 0, .2); } }
+      // the classics play everywhere; coming up to the fire they give way to the amapiano, and come back as you walk off
+      const fireside = o.radio ? ss(20, 9, r) : 0; music.level((1 - fireside) * (o.call || voices > 0 ? .3 : 1) * (o.fly ? .75 : 1)); if (!o.hold) music.room(o.rain > .45 ? 'storm' : 'world'); if (radio) { const near = fireside; to(radio.g.gain, .85 * near * duck, .5); to(radio.clean.gain, ss(.25, .8, near), .4); if (o.radio) { const x = o.radio[0] - p.x, z = o.radio[2] - p.z; to(radio.p.pan, r < 90 ? clamp((x * Math.cos(yaw) - z * Math.sin(yaw)) / Math.max(r, 3), -1, 1) * .75 : 0, .2); } }
       const c = far(o.fire); to(crackle.gain, c < 25 ? .16 / (1 + (c / 2.6) ** 2) * duck : 0, .3);
       const bay = o.sea ?? 0; if (bay > .05 && ac.currentTime > nextWave) { nextWave = ac.currentTime + 3.4 + Math.random() * 2.6; hiss(0, 4.6, .075 * bay * (.7 + Math.random() * .5), 'lowpass', 300, 1500, .4, 1.5); hiss(1.5, 3.2, .035 * bay, 'highpass', 2600, 1200, .3, .7); } },
     hadeda(n = 1) { for (let i = 0; i < 3; i++) { const t = i * .34 + n * .13; tone(620 - i * 40, t, .26, .05, 'sawtooth', 400); tone(1240 - i * 80, t, .22, .02, 'square', 800); } }, flap() { for (let i = 0; i < 7; i++) hiss(i * .11, .09, .05, 'bandpass', 700, 380, .8, .02); }, thud() { tone(120, 0, .1, .1, 'sine', 60); },
@@ -71,6 +72,8 @@ export function makeSound(Ctx = () => new AudioContext()) {
     rustle() { for (let i = 0; i < 5; i++) hiss(.1 + i * .17 + Math.random() * .04, .22, .05, 'bandpass', 3400, 1900, .5, .05); hiss(.9, 2.6, .012, 'highpass', 4200, 3000, .4, .8); }, brush() { hiss(0, .30, .035, 'bandpass', 2600, 1500, .5, .09); hiss(.02, .24, .018, 'lowpass', 700, 420, .6, .08); }, creak(k) { tone(190 + Math.random() * 30, 0, .22, .018 * k, 'sawtooth', 240); tone(410, .02, .16, .007 * k, 'triangle', 350); }, boot(k) { hiss(0, .07, Math.min(.22, .03 * k), 'lowpass', 620, 190, .8, .002); tone(130, 0, .09, Math.min(.16, .02 * k), 'sine', 70); },
     knock(v = 1) { tone(230, 0, .08, .24 * v, 'triangle', 95); hiss(0, .03, .16 * v, 'bandpass', 2300, 1400, 1.2, .002); },
     paper() { hiss(0, .22, .16, 'bandpass', 2600, 4200, .8, .03); hiss(.16, .2, .10, 'bandpass', 3600, 1900, .9, .04); },
+    get beats() { return ac && radio?.t0 !== undefined ? (ac.currentTime - radio.t0) * 112 / 60 : performance.now() / 1000 * 112 / 60; }, // the amapiano runs at 112
+    leaf() { hiss(0, .50, .10, 'bandpass', 1500, 3600, .5, .16); hiss(.30, .42, .085, 'bandpass', 3000, 900, .5, .10); hiss(.86, .12, .10, 'lowpass', 900, 300, .4, .01); },
     heart(v = 1) { for (const [t, k] of [[0, 1], [.27, .7]]) { tone(58, t, .20, .55 * k * v, 'sine', 38); tone(96, t, .07, .10 * k * v, 'triangle', 50); } },
     click() { hiss(0, .03, .2, 'bandpass', 1900, 1200, 2, .001); tone(160, .02, .05, .1, 'triangle', 90); },
     tick() { hiss(0, .016, .1, 'bandpass', 2600, 1700, 3, .001); }, dead() { [950, 1400, 1800].forEach((f, i) => tone(f, i * .33, .3, .05)); },

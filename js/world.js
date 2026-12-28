@@ -174,11 +174,13 @@ const MOVES = /^(man_|ctile)/, ROOM = { lo: [-22, -18, -68], hi: [4, 8, -42] };
 const NOCAST = ['room', 'lamp', 'earth', 'glass', 'far', 'trees'];
 let sharedNow = null, oneMap = null; // every place takes turns with the same shadow map
 const BL = {}, blades = N => { if (BL[N]) return BL[N]; const a = BL[N] = new Float32Array(N * 4); let s = 77 + N; for (let i = 0; i < N * 4; i++) a[i] = (s = s * 16807 % 2147483647) / 2147483647; return a; }; // the same scatter of grass serves every place
+// the first shirt on the washing line was only a drawing: its corners are all folded into one point, and the one in shirt.js hangs there now
+function unpeg(p, { lo, hi }) { const q = [0, 1, 2].map(c => Math.round((([3.6, 2.6, -58.4][c]) - lo[c]) / (hi[c] - lo[c]) * 65535)); for (let i = 0; i < p.length; i += 3) { const x = lo[0] + p[i] / 65535 * (hi[0] - lo[0]) - 3.6; if (x < -.6 || x > .6) continue; const z = lo[2] + p[i + 2] / 65535 * (hi[2] - lo[2]) + 58.4, u = x * .581 - z * .814, k = x * .814 + z * .581; if (Math.abs(u) > .68 || Math.abs(k) > .11) continue; const v = 3.125 - lo[1] - p[i + 1] / 65535 * (hi[1] - lo[1]); if (v < 1.12 && (v > .035 || v > -.02 && k > .017)) for (let c = 0; c < 3; c++) p[i + c] = q[c]; } }
 export class Zone { // one part of the walk
   constructor(S, name, o = {}) { this.name = name; this.S = S; this.o = o; this.g = new T.Group(); this.g.visible = false; S.add(this.g); this.cast = new T.Scene(); this.lods = []; this.E = env(name); this.L = LIGHT[name]; this.c = new T.Vector3(1e9, 0, 0); }
   async load(tick) {
     const base = `world/${this.name}/`, m = this.meta = await (await fetch(fresh(base + 'zone.json'))).json().then(j => { if ((this.name === 'munich' || this.name === 'central') && j.mesh.trim) j.mesh.trim.tex = null; return j; }), D = {}, J = [['ground', m.ground], ['place', m.place], ['flowers', m.flowers], ['blossom', m.blossom], ['trees', m.trees], ...Object.entries(m.mesh), ...Object.entries(m.shared ?? {}).map(([k, v]) => ['_' + k, v])].filter(q => q[1]); shared ??= common(); const sh = sharedNow = await shared, rest = this.rest = rests(this.o.gentle ? 4 : 30);
-    await Promise.all(J.map(async ([k, v]) => { D[k] = await unpack(`${base}${k}.png`, v, () => tick?.(1 / J.length), rest); }));
+    await Promise.all(J.map(async ([k, v]) => { D[k] = await unpack(`${base}${k}.png`, v, () => tick?.(1 / J.length), rest); })); if (this.name === 'guna') for (const k of ['prop', 'lamp']) unpeg(D[k].p, m.mesh[k]);
     const breathe = this.o.gentle ? () => new Promise(r => setTimeout(r, 12)) : () => 0;
     await breathe(); await this.ground(m.ground, D.ground); await breathe(); this.sky(); for (const k in m.mesh) { await this.single(k, m.mesh[k], D[k]); await breathe(); }
     if (D.flowers) { await this.many('flowers', D.flowers, m.flowers, [sh.flower, sh.card, sh.card2], 1, 7); await breathe(); }
