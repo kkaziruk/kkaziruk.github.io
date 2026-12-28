@@ -161,7 +161,7 @@ body.eyes::before { opacity: 1; }
 #read .one{display:grid;align-content:center}#read.equality .pg{padding-right:calc(var(--w)*.05)}#read.equality .pg p{line-height:1.8;text-wrap:wrap}#read.equality p+p{margin-top:1.4em;text-indent:0}#read.books .pg p{line-height:1.5}
 #read.voice .pg p{text-indent:0;margin-top:1em}#read.voice .pg p:first-child{margin:0}#read.voice .cap{font-style:italic}
 /* words not typed yet keep their place on the page, clear, with the caret where the next one comes */
-.bk .yet,.bk .yet *,.bk .y{color:transparent!important}.bk .yet .k{opacity:0!important}.bk .y.now{border-left:1.5px solid var(--pen,#1f2a38);margin-left:-1.5px}.bk .beat,#read:is(.guna,.voice){--pen:#f3ede1}
+.bk .yet,.bk .yet :not(.no){color:transparent!important}.bk .yet .no{color:var(--pen,#1f2a38)}::highlight(unseen){color:transparent}.bk .yet .k{opacity:0!important}.bk .caret{position:absolute;left:-1px;top:0;width:1.5px;background:var(--pen,#1f2a38);pointer-events:none}.bk .beat,#read:is(.guna,.voice){--pen:#f3ede1}
 #read:is(.guna,.voice) .pg{background-color:#16202c;background-blend-mode:soft-light;color:#f3ede1}
 #read.kennedy{background:radial-gradient(60vw 46vh at 50% -6vh,#7a4a1c80,#3a261300 100%),#0b0f14f2}#read:is(.equality,.books,.voice){background:#0c131bd4}#read.guna{background:#060a1466}
 /* the photographs */
@@ -182,3 +182,5 @@ body:has(#read[open]) :is(#card,#bar),body:has(#albumd[open]) :is(#card,#bar){vi
 /* the cover comes over at the end */
 .bk .cover{position:absolute;top:0;left:0;width:var(--w);height:var(--h);transform-origin:0 50%;transform-style:preserve-3d}.bk.two .cover{left:var(--w)}.bk .cloth{position:absolute;inset:0;background:#1d2b3d url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4'%3E%3Cpath d='M0 0h2v2H0zM2 2h2v2H2z' fill='%23fff' fill-opacity='.028'/%3E%3C/svg%3E");box-shadow:inset 0 0 0 1px #0004,inset 0 0 90px #0a101866}.bk .cloth::after{content:"";position:absolute;inset:calc(var(--w)*.05);border:1px solid #c8a96a66}
 .bk.leaving .go{opacity:0;transition:opacity .3s;pointer-events:none}.bk::backdrop{transition:background .75s .28s}.bk.gone::backdrop{background:#0c131b00}
+/* the fold's shadow travels with the page, so nothing changes when it lands */
+.bk .f .pg::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,#1b120824,#1b120808 7%,#0000 16%)}.bk .f.b .pg::after,.bk .side.l::after{background:linear-gradient(270deg,#1b120878,#1b120838 5%,#1b120812 11%,#0000 20%)}.bk.two .side.r{clip-path:inset(-60px -120px -140px 0)}.bk.two .side.l{clip-path:inset(-60px 0 -140px -120px)}
