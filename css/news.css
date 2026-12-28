@@ -1,0 +1,53 @@
+/* The newspapers: a broadsheet folded in half, picked up, turned over and put back down. */
+@font-face{font-family:"Nameplate";src:url(../fonts/nameplate.woff2) format("woff2")}
+@font-face{font-family:"Caslon Cond";src:url(../fonts/caslon-600-normal.woff2) format("woff2");font-weight:600}
+@font-face{font-family:"Caslon Cond";src:url(../fonts/caslon-600-italic.woff2) format("woff2");font-weight:600;font-style:italic}
+@font-face{font-family:"Caslon Cond";src:url(../fonts/caslon-700-normal.woff2) format("woff2");font-weight:700}
+@font-face{font-family:"Old Standard";src:url(../fonts/oldstandard-700.woff2) format("woff2");font-weight:700}
+@font-face{font-family:"Old Standard";src:url(../fonts/oldstandard-italic.woff2) format("woff2");font-style:italic}
+@font-face{font-family:"Newsreader";src:url(../fonts/newsreader.woff2) format("woff2");font-weight:200 800}
+@font-face{font-family:"Newsreader";src:url(../fonts/newsreader-italic.woff2) format("woff2");font-weight:200 800;font-style:italic}
+#news{border:0;padding:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;overflow:hidden;background:#0c131bd9;color:#1b1a18}#news::backdrop{background:none}#news[open]{animation:in .5s both}
+#news .hold{position:absolute;left:50%;top:calc(50% - 30px);width:var(--w);height:var(--h);transform:translate(-50%,-50%);perspective:2400px;outline:0;cursor:pointer;touch-action:pan-y;-webkit-tap-highlight-color:transparent}
+#news .sheet{position:absolute;inset:0;transform-style:preserve-3d}
+#news .face{position:absolute;inset:0;overflow:hidden;padding:calc(var(--w)*.022) calc(var(--w)*.026);display:flex;flex-direction:column;font:400 var(--t)/1.34 "Newsreader",Georgia,serif;font-variant-numeric:lining-nums;background:#f6f2e8 linear-gradient(90deg,#0000 0 49.2%,#3b2f1c12 49.9%,#fff6 50.3%,#0000 51.2%);box-shadow:0 1px 0 #fff8 inset,0 -1px 0 #cfc7b4 inset,0 3px 0 -1px #ded7c6,0 5px 0 -2px #cbc3b0,0 26px 60px -12px #0009;backface-visibility:hidden}
+#news .face::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(#0000 88%,#4a3c220f 97%,#4a3c222e),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='a'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .25 0 0 0 0 .16 0 0 0 .5 -.2'/%3E%3C/filter%3E%3Crect width='260' height='260' filter='url(%23a)' opacity='.3'/%3E%3C/svg%3E");mix-blend-mode:multiply}
+#news .face.b{background-image:linear-gradient(90deg,#0000 0 49.2%,#3b2f1c12 49.9%,#fff6 50.3%,#0000 51.2%)}#news .face.b::after{transform:scaleY(-1)}
+#news p,#news h2,#news h3,#news ul,#news figure{margin:0;padding:0}
+/* the top of the front page */
+#news .np{display:grid;align-items:center;flex:none}
+#news .t .np{grid-template-columns:1fr minmax(0,4.1fr) 1fr;gap:calc(var(--w)*.016)}
+#news .t .np b{font:400 calc(var(--w)*.0805)/1.05 "Nameplate",serif;text-align:center;white-space:nowrap;letter-spacing:-.012em}
+#news .np .ear{font-size:calc(var(--w)*.0112);line-height:1.3}#news .np .ear:first-child{border:1px solid;padding:.75em .5em;text-align:center;font-size:calc(var(--w)*.0122)}
+#news .j .np{grid-template-columns:1fr}#news .np svg text{stroke:currentColor;stroke-width:1.1px}#news .np svg{display:block;width:100%;overflow:visible}#news .j.w .np{justify-items:center}#news .j.w .np svg{width:56%}
+#news .line{flex:none;display:flex;justify-content:space-between;gap:1em;border:solid;border-width:1px 0 2px;font-size:calc(var(--w)*.0128);line-height:1.2;padding:.34em 0;margin:.45em 0 calc(var(--w)*.013);text-transform:uppercase;letter-spacing:.025em;white-space:nowrap}
+#news .j .line{font-family:"Old Standard",serif;font-weight:700;border-width:1px 0}
+/* headlines */
+#news h3{text-wrap:balance}#news h3 i{display:block;font-style:inherit}
+#news .t h3{font:600 1.95em/1.06 "Caslon Cond",serif}#news .t .it h3{font-style:italic}#news .t .caps h3{font-weight:700;text-transform:uppercase;font-size:2.05em;line-height:1;text-align:center}#news .t .itcaps h3{font-style:italic;text-transform:uppercase;font-size:1.72em;line-height:1.06}
+#news .t h3 i:nth-child(2):last-child{padding-left:.5em}#news .t h3 i:nth-child(2):nth-last-child(2){padding-left:.4em}#news .t h3 i:nth-child(3){padding-left:.8em}#news .caps h3 i{padding:0!important}
+#news .j h3{font:700 1.72em/1.08 "Old Standard",serif;letter-spacing:-.018em}
+#news .dk{font:600 1.16em/1.18 "Caslon Cond",serif;text-align:center;margin:.55em 0 .5em;text-wrap:balance}#news .dk::before,#news .t .dk::after{content:"";display:block;width:34%;margin:0 auto .5em;border-top:1px solid}#news .t .dk::after{margin:.5em auto 0}#news .it .dk{font-style:italic}
+#news .j .dk{font:400 1.12em/1.24 "Newsreader",serif;text-align:left;color:#3a3833;margin:.4em 0 .5em}#news .j .dk::before{content:none}
+#news .by{font-size:.78em;line-height:1.25;font-weight:650;text-align:center;margin:.55em 0 .4em;text-wrap:balance}#news .j .by{font:italic 400 .86em/1.25 "Old Standard",serif;border:solid;border-width:1px 0;padding:.35em 0;margin:.5em 0}
+#news .s p.x{text-align:justify;hyphens:auto;text-indent:1em}#news .j .s h3+.x{margin-top:.4em}
+#news figure{flex:none}#news figure img{display:block;width:100%;height:100%;object-fit:cover}#news figcaption{font-size:.86em;line-height:1.25;padding:.35em 0 0}
+/* above the fold */
+#news .top{flex:1;min-height:0;display:grid;gap:0 calc(var(--w)*.032)}#news .t .top{grid-template-columns:minmax(0,2.62fr) minmax(0,1fr)}#news .j .top{grid-template-columns:minmax(0,.86fr) minmax(0,2.5fr) minmax(0,1.02fr)}
+#news .col{position:relative;min-height:0;display:flex;flex-direction:column;gap:.75em}#news .col+.col::before{content:"";position:absolute;left:calc(var(--w)*-.016);top:0;bottom:0;border-left:1px solid #1b1a1866}
+#news .col figure{flex:1;min-height:0;display:flex;flex-direction:column}#news .col figure img{flex:1;min-height:0}
+#news .col .wide{flex:none}#news .wide .x{columns:3;column-gap:1.5em}#news .j .wide .x{columns:3}#news .wide h3{font-size:2.25em!important}#news .j .wide h3{font-size:1.72em!important}#news .wide .dk{text-align:left;margin:.35em 0}#news .wide .dk::before,#news .t .wide .dk::after{content:none}#news .wide .by{text-align:left;border:0;padding:0;margin:.45em 0 .3em}
+#news .banner{flex:none;text-align:center;margin:-.1em 0 calc(var(--w)*.012)}#news .banner h2{font:700 calc(var(--w)*.079)/.95 "Old Standard",serif;letter-spacing:-.01em;text-transform:uppercase}#news .t .banner h2{font-family:"Caslon Cond",serif;font-size:calc(var(--w)*.086)}#news .banner p{font:600 italic calc(var(--w)*.0345)/1.08 "Caslon Cond",serif;text-transform:uppercase;border-top:1px solid;display:inline-block;padding-top:.22em;margin-top:.12em}#news .j .banner p{font-style:normal}#news .banner i{display:block;font-style:inherit}
+#news .wn h2{font:400 1.9em/1 "Old Standard",serif;color:#2b6ea5;text-align:center;border:solid #1b1a18;border-width:1px 1px 0;padding:.4em 0 .3em;margin:0 0 .3em}#news .wn ul{list-style:none;display:grid;gap:.62em}#news .wn li{font-size:.92em;line-height:1.28}#news .wn li::before{content:"\25C6";font-size:.6em;vertical-align:.18em;margin-right:.5em}#news .wn.heads li{font:700 1.06em/1.16 "Old Standard",serif;letter-spacing:-.01em;border-top:1px solid #1b1a1855;padding-top:.62em}#news .wn.heads li::before{content:none}#news .wn.heads li:first-child{border:0;padding-top:.2em}
+/* below it */
+#news .low{flex:none;columns:var(--n,3);column-gap:calc(var(--w)*.032);column-rule:1px solid #1b1a1866;column-fill:balance}#news .low h3{font-size:1.72em!important}#news .j .low h3{font-size:1.5em!important}#news .above{flex:1 1 0!important;min-height:0;display:flex;flex-direction:column;border-top:1px solid;padding-top:.7em;margin-top:.2em}#news .above img{flex:1;min-height:0}#news .j .above img{filter:grayscale(1) contrast(1.08)}#news .low .s{break-inside:avoid;padding-bottom:1em}#news .low .s+.s{border-top:3px double #1b1a18aa;padding-top:.7em}
+#news .j .ahed{border:1px solid #1b1a18;padding:.8em .9em!important;text-align:center}#news .j .ahed h3{font:italic 400 1.6em/1.14 "Old Standard",serif}#news .j .ahed .x{text-align:center;text-indent:0}
+#news .j .bare h3{font-size:1.5em}
+#news .in{flex:none;display:grid;grid-template-columns:repeat(4,1fr);gap:0 1.6em;border-top:3px double;padding:.7em 0 .1em;margin-top:.5em}#news .in b{font:600 1.18em/1.12 "Caslon Cond",serif}
+#news .foot{flex:none;display:flex;justify-content:space-between;gap:1.5em;border-top:1px solid;margin-top:.6em;padding-top:.5em;font:italic 400 max(11.5px,.86em)/1.35 "Newsreader",serif;color:#4a463e}#news .foot a{position:relative;z-index:2;color:#1f4d78;white-space:nowrap;font-style:normal;font-weight:560}
+#news .go{position:absolute;left:0;right:0;bottom:calc(10px + var(--b,0px));margin:0;display:flex;justify-content:center;gap:34px;font:500 17.5px/1.2 "Baskervville",serif;color:#f3ede1}
+/* on a phone the same page is read in narrower folds */
+#news.small .face{padding:14px 15px 12px;background-image:none}#news.small .t .np{grid-template-columns:1fr}#news.small .t .np b{font-size:calc(var(--w)*.117)}#news.small .np .ear{display:none}#news.small .line{font-size:10px;letter-spacing:0;margin-bottom:10px}#news.small .line .vol{display:none}#news.small .above{border-top:0;padding-top:0}#news.small .stack{flex:1;min-height:0;display:flex;flex-direction:column;gap:.9em}#news.small .stack figure{flex:1 1 90px;min-height:90px;display:flex;flex-direction:column}#news.small .stack figure img{flex:1;min-height:0}#news.small .stack .s+.s,#news.small .stack .wn+.s,#news.small .stack .s+.wn{border-top:3px double #1b1a18aa;padding-top:.7em}#news.small .in{grid-template-columns:1fr 1fr;gap:.6em 1.2em}#news.small .foot{flex-direction:column;gap:.2em}#news.small .x{hyphens:auto}#news.small .banner h2{font-size:calc(var(--w)*.112)!important}#news.small .banner p{font-size:calc(var(--w)*.05)}#news.small .go{gap:24px;font-size:16px}#news.small .dk{margin:.4em 0}
+@media(max-height:520px) and (orientation:landscape){#news .go{gap:26px;font-size:15px;bottom:2px}}
+#news .tail{flex:none;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;margin-top:.7em}
+@keyframes in{from{opacity:0}}
