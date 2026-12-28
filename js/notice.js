@@ -7,7 +7,7 @@ export function makeNotice({ places, spot, man, still, stir, taught }) {
   return { get on() { return on; }, tick(dt, zone, me, near, quiet) { const now = U.time.value; t += dt;
       if (!HERE.has(zone.name) || quiet) { k.y = 0; look = 0; man.regard(null); if (!HERE.has(zone.name)) on = null; return; }
       // what is close, and ahead: the nearest thing that hasn't caught the light yet comes first
-      let best = null, bd = 1e9, face = null, fd = 1e9; for (const q of places) { if (q.zone !== zone.name || q.menu) continue; const c = spot(q); if (!c) continue; const dx = c[0] - me.x, dz = c[2] - me.z, D = Math.hypot(dx, dz) - (q.r ?? .5), R = clamp((q.reach ?? 3) + 1.5, 4.5, 9); if (D > R) continue;
+      let best = null, bd = 1e9, face = null, fd = 1e9; for (const q of places) { if (q.zone !== zone.name || q.menu) continue; const c = spot(q); if (!c) continue; const dx = c[0] - me.x, dz = c[2] - me.z, D = Math.hypot(dx, dz) - (q.r ?? .5), R = clamp((q.reach ?? 3) + 3, 7.5, 10.5); if (D > R) continue;
         const a = Math.abs(Math.atan2(Math.sin(Math.atan2(dx, dz) - me.h), Math.cos(Math.atan2(dx, dz) - me.h))); if (a > 1.75) continue; if (D < fd) { fd = D; face = [dx, c[1] - me.y - 1.35, dz]; }
         const ago = now - (seen.get(q.id) ?? -1e9); if (ago > (q === near ? AGAIN : REST) && D < bd) { bd = D; best = [q, c]; } }
       if (best && t > LONG + .5) start(...best);
