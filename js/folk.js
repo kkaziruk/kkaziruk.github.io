@@ -16,7 +16,7 @@ export async function folk(Z, L, o) {
   const G = new T.Group(), all = [], list = o.lite ? L.slice(0, 2) : L; for (let i = 0; i < list.length; i++) { const q = list[i]; await o.rest?.(); all.push((() => {
     const p = person(look(q.look)), s = shadow(), h = q.h ?? 0, sit = q.do === 'read' || q.do === 'sit', y = q.y ?? Z.height(...q.at) + (q.dy ?? 0); q.y = y; G.add(p.root, s); PROP[q.do]?.(p, G, q); p.root.position.set(q.at[0], y, q.at[1]); p.root.rotation.y = h; s.position.set(q.at[0], (sit ? y - (q.drop ?? .46) : y) + .03, q.at[1]); if (sit && q.drop === 0) s.visible = false;
     return { q, p, s, h, sit, t: i * 7.3, ph: 0, k: 0, v: 0, d: 1, met: 0, wave: 0, nod: 0, seen: 0, ek: 0, lag: .15 + ((i * 37 + 11) % 10) * .09, greet: q.greet ?? ['wave', 'nod', 'wave', 'tilt'][(i * 3 + L.length) % 4], u: q.to ? .5 : 0 }; })()); } Z.g.add(G);
-  return { G, name: null, tick(dt, me, near) { this.name = near ? all.filter(a => a.q.name && a.met && Math.hypot(me.x - a.p.root.position.x, me.z - a.p.root.position.z) < 3.6).map(a => a.q.name).join(' and ') || null : null; for (const a of all) {
+  return { G, name: null, tick(dt, me, near) { this.name = near ? all.filter(a => a.q.name && a.met && Math.hypot(me.x - a.p.root.position.x, me.z - a.p.root.position.z) < 3.6).map(a => a.q.name).sort((a, b) => a === 'Donald' ? -1 : 0).join(' and ') || null : null; for (const a of all) {
     const { q, p } = a, r = p.root, dx = me.x - r.position.x, dz = me.z - r.position.z, D = Math.hypot(dx, dz), on = D < 70; r.visible = on; if (!a.sit || q.drop !== 0) a.s.visible = on; if (!on) continue; a.t += dt; const B = p.bones, t = a.t, see = D < 4.2 && Math.abs(me.y - q.y) < 2.5 && !q.shy ? 1 : 0; a.k = mix(a.k, see, 1 - Math.exp(-dt * 3.5));
     a.seen = see ? a.seen + dt : 0; a.ek = mix(a.ek, see, 1 - Math.exp(-dt * 11)); if (a.seen > a.lag && !a.met) { a.met = 1; if (a.greet === 'wave') a.wave = 1.9; else a.nod = 1.3; } if (D > 16) a.met = 0; a.wave = Math.max(0, a.wave - dt); a.nod = Math.max(0, a.nod - dt); // each notices in their own time; some wave, some nod or tip the head
     if (q.to) { // there and back, stopping rather than running into you
@@ -41,7 +41,13 @@ const SOLBEE = { skin: 8, body: 'slim', hair: 'long', hairC: 0, head: 'cap', dye
 const JANE = { skin: 4, body: 'slim', hair: 'curls', hairC: 0, glasses: 'round', frame: '#b06a3c', top: 'tee', dye: '#6d6a45', bottom: 'maxi', dye2: '#ece2cf', shoeC: 8, extra: 'hoops', studs: 1 };
 const KEVIN = { skin: 8, hair: 'bob', hairC: 0, glasses: 'square', thin: 1, top: 'hoodie', dye: '#26304f', hoops: 1, collar: 1, chest: 'IRELAND', bottomC: 9, shoeC: 7 };
 const MANSY = { skin: 6, hair: 'waves', hairC: 0, glasses: 'square', thin: 1, top: 'jacket', dye: '#3b2b26', dye2: '#b0936a', extra: 'scarf', dyeX: '#73859a', shoeC: 8 };
+// Zack's brother and sister, at home: she has the armchair, he has the arm of it
+const DANIELLA = { skin: 2, body: 'slim', height: 'mid', hair: 'bun', hairC: 0, head: 'cap', dyeHat: '#34343a', top: 'tee', dye: '#1b1b20', bottom: 'trousers', dye2: '#5b7fa6', jeans: 1, dyeShoe: '#1f1f24', shoeC: 7, bag: '#c58a92' };
+const DONALD = { skin: 2, body: 'slim', height: 'tall', hair: 'fade', hairC: 0, head: 'cap', back: 1, dyeHat: '#1c1c20', top: 'tee', dye: '#ddd2bb', bottom: 'trousers', camo: 1, dyeShoe: '#e9e3d4', shoeC: 7 };
 export const FOLK = {
+  home: [
+    { do: 'sit', at: [-2.29, -3.27], y: .52, drop: .5, h: 1.05, toward: .8, greet: 'wave', name: 'Daniella', look: DANIELLA },
+    { do: 'sit', at: [-1.983, -3.678], y: .665, drop: .66, h: .95, toward: -.8, greet: 'wave', name: 'Donald', look: DONALD }],
   joburg: [
     { at: [-4.75, -52.5], h: -1.75, greet: 'wave', name: 'Solbee Kang', look: SOLBEE },
     { at: [-4.6, -54.0], h: -1.45, greet: 'nod', name: 'Kevin Vuong', look: KEVIN },
