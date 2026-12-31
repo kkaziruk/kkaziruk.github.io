@@ -192,3 +192,8 @@ body:has(#read[open]) :is(#card,#bar),body:has(#albumd[open]) :is(#card,#bar){vi
 @media(prefers-reduced-motion:reduce){#shelf .one.in>*{animation:none}}
 #man{position:fixed;z-index:3;left:0;top:0;margin:0;padding:5px 11px 6px;font:400 17px/1.25 "Baskervville",Baskerville,serif;color:#f3ede1;background:#16232bd9;border-radius:3px;pointer-events:none;white-space:nowrap}
 #hint.high{bottom:auto!important;top:84px}@media(max-width:600px){#trip button{font-size:16px}#hint.high{max-width:calc(100vw - 48px);text-wrap:balance}}
+/* the garden behind the letter: a picture of it at once, then the real one once it has loaded */
+#name{background:none}#name::backdrop{background:none}#name::before,#name::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none}#name::before{background:#8f86a8 url(../img/letter.webp) 50%/cover;transition:opacity 1.6s}[data-ready] #name::before{opacity:0}#name::after{background:linear-gradient(#0c131b14,#0c131b0d 45%,#0c131b2e 78%,#0c131bc4)}
+@media(max-aspect-ratio:4/5){#name::before{background-image:url(../img/letter-tall.webp)}}
+#name.two .side.l:has(>.end){visibility:hidden}#name .go button{color:#fff;text-shadow:0 1px 3px #0c131bcc,0 0 12px #0c131b99}
+body:has(#name[open]) :is(#bar,#load,#hint){opacity:0}#bar{transition:opacity .6s}
