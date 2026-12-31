@@ -16,7 +16,7 @@ export function brush(Z, { sound, calm, touch } = {}) {
       if (t < 0 && me.x < -27 && me.z < -318) t = 0; // walk on by and the painter gets on with it alone
       if (t >= 0 && t < 40) { t += dt * (calm ? 3 : 1); if (!done && t > 5.4) { done = true; } } U.row.value = t;
       wide += ((arm > 0 && t > .3 || mine && t > 0 && t < 13 && me.v < .5 ? 1 : 0) - wide) * (1 - Math.exp(-dt * 1.4)); me.wide = wide > .002 ? wide : 0;
-      api.look = arm > 0 ? { yaw: 0, k: 2.5 } : null; api.say = mine && t > 5 && t < 17 ? 'In 1963 an artist called Butch Kardum did this to his house. The neighbours complained, then copied him.' : null; },
+      api.look = arm > 0 ? { yaw: 0, k: 2.5 } : null; api.say = mine && t > 5 && t < 17 ? 'In 1963 an artist called Butch Kardum did this to his house. The neighbours complained at first. Later they painted theirs too.' : null; },
     pose(m, me) { const on = arm > 0 && walk <= 0; if (on && !held) { held = m.bones.arms[0].lo; held.add(b); } else if (!on && held) { held.remove(b); held = null; } if (!on) return;
       const s = Math.sin((4.4 - arm) * 6.1), { arms, chest } = m.bones; arms[0].up.rotation.set(-2.0 - .45 * s, 0, -.10); arms[0].lo.rotation.x = -.55 + .32 * s; m.head.rotation.set(-.30 - .10 * s, 0, 0); chest.rotation.y = .10 * s; },
     lock(me) { return me; } };
