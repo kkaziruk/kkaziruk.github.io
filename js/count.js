@@ -1,6 +1,6 @@
 // Counts visits, quietly: no cookies, no names, nothing for the visitor to answer. The numbers go to GoatCounter.
 // A link ending in ?campaign=some-name shows up under that name. Opening the site once with ?me stops this browser being counted; ?me=0 undoes it.
-const CODE = '', HOME = 'kkaziruk.github.io';
+const CODE = 'kkaziruk', HOME = 'kkaziruk.github.io';
 const CITY = { joburg: 'Johannesburg', mumbai: 'Mumbai', guna: 'Guna Yala', panama: 'Panama City', dome: 'Notre Dame', cape: 'Cape Town', ny: 'New York', central: 'Central Park', sf: 'San Francisco', palace: 'Palace of Fine Arts', dc: 'Washington, DC', munich: 'Munich', home: 'Inside the house' };
 const ask = new URLSearchParams(location.search), sent = new Set();
 let mine = false;
